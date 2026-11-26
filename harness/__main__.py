@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from .control.contracts import ContractError, Contracts, parse_json
+from .control.plan_validation import validate_plan
 
 
 def main(argv=None) -> int:
@@ -12,11 +13,22 @@ def main(argv=None) -> int:
     subcommands = parser.add_subparsers(dest="command", required=True)
     validate = subcommands.add_parser("validate", help="check a JSON record and print its SHA-256")
     validate.add_argument("record", type=Path)
+    plan = subcommands.add_parser("validate-plan", help="check a plan against local records and policy")
+    plan.add_argument("plan", type=Path)
+    plan.add_argument("records", type=Path)
+    plan.add_argument("policy", type=Path)
     args = parser.parse_args(argv)
     try:
-        record = parse_json(args.record.read_bytes())
-        result = {"kind": record.get("kind") if isinstance(record, dict) else None,
-                  "sha256": Contracts().validate(record)}
+        if args.command == "validate":
+            record = parse_json(args.record.read_bytes())
+            record_digest = Contracts().validate(record)
+            result = {"kind": record["kind"], "sha256": record_digest}
+        else:
+            result = validate_plan(
+                parse_json(args.plan.read_bytes()),
+                parse_json(args.records.read_bytes()),
+                parse_json(args.policy.read_bytes()),
+            )
     except (ContractError, OSError) as error:
         print(json.dumps({"error": str(error)}), file=sys.stderr)
         return 1

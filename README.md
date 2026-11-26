@@ -8,9 +8,12 @@ Em um ambiente virtual Python 3.11 ou superior, instale o projeto com `python -m
 
 ```text
 python -m harness validate caminho/do/registro.json
+python -m harness validate-plan plano.json registros.json politica.json
 python -m unittest discover -s tests/offline
 ```
 
 `validate` retorna o tipo e o SHA-256 do registro canônico em JSON. Saída 1 indica entrada, schema ou arquivo inválido. Os schemas empacotados correspondem aos dois arquivos 0.1.0 da Onda 1 e são reutilizados sem alterações.
+
+`validate-plan` recebe o plano, um array JSON contendo o conjunto de requisitos, cada requisito referenciado e a baseline, e a política selecionada para a consulta. Retorna os hashes do plano e da política e os IDs de critérios cobertos. É uma consulta de consistência local.
 
 [Escopo e critérios](.specs/features/onda-2-lote-1/spec.md) · [Tarefas](.specs/features/onda-2-lote-1/tasks.md)
