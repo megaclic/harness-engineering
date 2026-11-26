@@ -4,4 +4,4 @@
 
 - [x] T1 — Contratos locais e hashes. `tests.offline.test_contracts`. 8 testes aprovados.
 - [x] T2 — Validação semântica. `tests.offline.test_plan_validation`. 13 testes aprovados, 21 no gate cumulativo.
-- [ ] T3 — Registro transacional. `tests.offline.test_ledger`
+- [x] T3 — Registro transacional. `tests.offline.test_ledger`. 11 testes aprovados, 32 no gate cumulativo.
