@@ -1,0 +1,820 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:harness-engineering:auxiliary-contracts:0.1.0",
+  "title": "Harness Engineering — registros auxiliares propostos 0.1.0",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/RequirementSet"
+    },
+    {
+      "$ref": "#/$defs/ProjectSnapshot"
+    },
+    {
+      "$ref": "#/$defs/Policy"
+    },
+    {
+      "$ref": "#/$defs/ScopedPolicy"
+    },
+    {
+      "$ref": "#/$defs/DecisionSet"
+    },
+    {
+      "$ref": "#/$defs/GuidanceBundle"
+    },
+    {
+      "$ref": "#/$defs/SensorBundle"
+    },
+    {
+      "$ref": "#/$defs/Toolchain"
+    },
+    {
+      "$ref": "#/$defs/CommandLog"
+    },
+    {
+      "$ref": "#/$defs/CheckSet"
+    },
+    {
+      "$ref": "#/$defs/EvidenceSet"
+    },
+    {
+      "$ref": "#/$defs/ReleaseManifest"
+    }
+  ],
+  "$defs": {
+    "artifactFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/path"
+        },
+        "sha256": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/digest"
+        }
+      }
+    },
+    "treeEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "mode",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/path"
+        },
+        "mode": {
+          "enum": [
+            "100644",
+            "100755",
+            "120000"
+          ]
+        },
+        "sha256": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/digest"
+        }
+      }
+    },
+    "gitObjectId": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "topic",
+        "outcome",
+        "material",
+        "resolution",
+        "actorId",
+        "at",
+        "sourceId"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/id"
+        },
+        "topic": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/text"
+        },
+        "outcome": {
+          "enum": [
+            "decided",
+            "open",
+            "deferred"
+          ]
+        },
+        "material": {
+          "type": "boolean"
+        },
+        "resolution": {
+          "oneOf": [
+            {
+              "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "actorId": {
+          "oneOf": [
+            {
+              "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "at": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/instant"
+        },
+        "sourceId": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/id"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "decided"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "resolution": {
+                "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/text"
+              },
+              "actorId": {
+                "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/id"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "resolution": {
+                "type": "null"
+              },
+              "actorId": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "evaluatorId",
+        "configSha256",
+        "floor",
+        "required",
+        "phases"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/id"
+        },
+        "evaluatorId": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/id"
+        },
+        "configSha256": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/digest"
+        },
+        "floor": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/level"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "phases": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/phase"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "sensor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "entryPath",
+        "configSha256"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/id"
+        },
+        "entryPath": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/path"
+        },
+        "configSha256": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/digest"
+        }
+      }
+    },
+    "binary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sha256"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/id"
+        },
+        "sha256": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/digest"
+        }
+      }
+    },
+    "environmentEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "valueSha256"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "valueSha256": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/digest"
+        }
+      }
+    },
+    "stream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "bytes",
+        "complete"
+      ],
+      "properties": {
+        "sha256": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/digest"
+        },
+        "bytes": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/count"
+        },
+        "complete": {
+          "type": "boolean"
+        }
+      }
+    },
+    "coveredCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkId",
+        "evidence"
+      ],
+      "properties": {
+        "checkId": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/id"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/ref",
+            "properties": {
+              "kind": {
+                "const": "Evidence"
+              }
+            }
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "RequirementSet": {
+      "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/base",
+      "unevaluatedProperties": false,
+      "required": [
+        "requirements"
+      ],
+      "properties": {
+        "kind": {
+          "const": "RequirementSet"
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/ref",
+            "properties": {
+              "kind": {
+                "const": "Requirement"
+              }
+            }
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "ProjectSnapshot": {
+      "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/base",
+      "unevaluatedProperties": false,
+      "required": [
+        "repositoryId",
+        "baseCommit",
+        "headCommit",
+        "inventoryPolicySha256",
+        "entries"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ProjectSnapshot"
+        },
+        "repositoryId": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/id"
+        },
+        "baseCommit": {
+          "$ref": "#/$defs/gitObjectId"
+        },
+        "headCommit": {
+          "$ref": "#/$defs/gitObjectId"
+        },
+        "inventoryPolicySha256": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/digest"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/treeEntry"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      }
+    },
+    "Policy": {
+      "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/base",
+      "unevaluatedProperties": false,
+      "required": [
+        "corePolicySha256",
+        "projectPolicySha256",
+        "floor",
+        "requiredSensorIds",
+        "commandCatalog",
+        "rules",
+        "authorizedIssuerIds"
+      ],
+      "properties": {
+        "kind": {
+          "const": "Policy"
+        },
+        "corePolicySha256": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/digest"
+        },
+        "projectPolicySha256": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/digest"
+        },
+        "floor": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/level"
+        },
+        "requiredSensorIds": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/ids",
+          "minItems": 1
+        },
+        "commandCatalog": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/command"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rule"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "authorizedIssuerIds": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/ids",
+          "minItems": 1
+        }
+      }
+    },
+    "ScopedPolicy": {
+      "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/base",
+      "unevaluatedProperties": false,
+      "required": [
+        "phase",
+        "scope",
+        "floor",
+        "requiredSensorIds",
+        "commandCatalog",
+        "ruleDigests",
+        "authorizedIssuerIds"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ScopedPolicy"
+        },
+        "phase": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/phase"
+        },
+        "scope": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/scope"
+        },
+        "floor": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/level"
+        },
+        "requiredSensorIds": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/ids",
+          "minItems": 1
+        },
+        "commandCatalog": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/command"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "ruleDigests": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/digest"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "authorizedIssuerIds": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/ids",
+          "minItems": 1
+        }
+      }
+    },
+    "DecisionSet": {
+      "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/base",
+      "unevaluatedProperties": false,
+      "required": [
+        "entries"
+      ],
+      "properties": {
+        "kind": {
+          "const": "DecisionSet"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/decision"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      }
+    },
+    "GuidanceBundle": {
+      "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/base",
+      "unevaluatedProperties": false,
+      "required": [
+        "sourceRevision",
+        "components"
+      ],
+      "properties": {
+        "kind": {
+          "const": "GuidanceBundle"
+        },
+        "sourceRevision": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/text"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifactFile"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "SensorBundle": {
+      "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/base",
+      "unevaluatedProperties": false,
+      "required": [
+        "sourceRevision",
+        "files",
+        "sensors"
+      ],
+      "properties": {
+        "kind": {
+          "const": "SensorBundle"
+        },
+        "sourceRevision": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/text"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifactFile"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "sensors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sensor"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "Toolchain": {
+      "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/base",
+      "unevaluatedProperties": false,
+      "required": [
+        "platform",
+        "isolationBackend",
+        "guestImageSha256",
+        "runnerSha256",
+        "isolationProfileSha256",
+        "binaries",
+        "environment"
+      ],
+      "properties": {
+        "kind": {
+          "const": "Toolchain"
+        },
+        "platform": {
+          "enum": [
+            "windows-powershell",
+            "linux"
+          ]
+        },
+        "isolationBackend": {
+          "enum": [
+            "hyper-v",
+            "qemu-kvm"
+          ]
+        },
+        "guestImageSha256": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/digest"
+        },
+        "runnerSha256": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/digest"
+        },
+        "isolationProfileSha256": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/digest"
+        },
+        "binaries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/binary"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "environment": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/environmentEntry"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "platform": {
+                "const": "windows-powershell"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "isolationBackend": {
+                "const": "hyper-v"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "platform": {
+                "const": "linux"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "isolationBackend": {
+                "const": "qemu-kvm"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "CommandLog": {
+      "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/base",
+      "unevaluatedProperties": false,
+      "required": [
+        "attemptId",
+        "stdout",
+        "stderr"
+      ],
+      "properties": {
+        "kind": {
+          "const": "CommandLog"
+        },
+        "attemptId": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/id"
+        },
+        "stdout": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/stream"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stderr": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/stream"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "CheckSet": {
+      "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/base",
+      "unevaluatedProperties": false,
+      "required": [
+        "plan",
+        "checks"
+      ],
+      "properties": {
+        "kind": {
+          "const": "CheckSet"
+        },
+        "plan": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/ref",
+          "properties": {
+            "kind": {
+              "const": "Plan"
+            }
+          }
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/check"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "EvidenceSet": {
+      "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/base",
+      "unevaluatedProperties": false,
+      "required": [
+        "snapshot",
+        "checkSet",
+        "checks",
+        "sensorEvidence"
+      ],
+      "properties": {
+        "kind": {
+          "const": "EvidenceSet"
+        },
+        "snapshot": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/ref",
+          "properties": {
+            "kind": {
+              "const": "ProjectSnapshot"
+            }
+          }
+        },
+        "checkSet": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/ref",
+          "properties": {
+            "kind": {
+              "const": "CheckSet"
+            }
+          }
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/coveredCheck"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "sensorEvidence": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/ref",
+            "properties": {
+              "kind": {
+                "const": "Evidence"
+              }
+            }
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "ReleaseManifest": {
+      "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/base",
+      "unevaluatedProperties": false,
+      "required": [
+        "action",
+        "destinationId",
+        "destinationBindingSha256",
+        "expectedDestinationSha256",
+        "artifactSha256",
+        "snapshot",
+        "evidenceSet"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ReleaseManifest"
+        },
+        "action": {
+          "enum": [
+            "export-local",
+            "update-local-git-ref"
+          ]
+        },
+        "destinationId": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/id"
+        },
+        "destinationBindingSha256": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/digest"
+        },
+        "expectedDestinationSha256": {
+          "oneOf": [
+            {
+              "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "artifactSha256": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/digest"
+        },
+        "snapshot": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/ref",
+          "properties": {
+            "kind": {
+              "const": "ProjectSnapshot"
+            }
+          }
+        },
+        "evidenceSet": {
+          "$ref": "urn:harness-engineering:contracts:0.1.0#/$defs/ref",
+          "properties": {
+            "kind": {
+              "const": "EvidenceSet"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+# Harness Engineering
+
+Primeiro lote do Control local em Python. Os contratos JSON independem do diretório de trabalho e são carregados do pacote pelo identificador declarado.
+
+## Preparação
+
+Em um ambiente virtual Python 3.11 ou superior, instale o projeto com `python -m pip install .`. Depois de preparar as dependências, validar e executar os testes não exige rede, serviços externos ou credenciais.
+
+```text
+python -m harness validate caminho/do/registro.json
+python -m unittest discover -s tests/offline
+```
+
+`validate` retorna o tipo e o SHA-256 do registro canônico em JSON. Saída 1 indica entrada, schema ou arquivo inválido. Os schemas empacotados correspondem aos dois arquivos 0.1.0 da Onda 1 e são reutilizados sem alterações.
+
+[Escopo e critérios](.specs/features/onda-2-lote-1/spec.md) · [Tarefas](.specs/features/onda-2-lote-1/tasks.md)

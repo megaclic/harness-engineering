@@ -1,0 +1,2 @@
+* text=auto eol=lf
+harness/control/schemas/*.json -text

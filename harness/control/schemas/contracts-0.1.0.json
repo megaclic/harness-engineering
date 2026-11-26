@@ -1,0 +1,320 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:harness-engineering:contracts:0.1.0",
+  "title": "Harness Engineering — contratos propostos 0.1.0",
+  "oneOf": [
+    { "$ref": "#/$defs/Requirement" },
+    { "$ref": "#/$defs/Plan" },
+    { "$ref": "#/$defs/Authorization" },
+    { "$ref": "#/$defs/Evidence" },
+    { "$ref": "#/$defs/RiskAssessment" },
+    { "$ref": "#/$defs/StateTransition" }
+  ],
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9._-]{0,95}$" },
+    "text": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "count": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+    "positive": { "$ref": "#/$defs/count", "minimum": 1 },
+    "digest": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[0-9a-f]+$" },
+    "instant": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "path": { "type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?(?:/|$))[^\\\\:\\u0000-\\u001F]+$" },
+    "level": { "enum": ["Fast", "Standard", "Critical"] },
+    "phase": { "enum": ["requirements", "plan", "execution", "publication"] },
+    "state": {
+      "enum": ["DRAFT", "REQUIREMENTS_APPROVED", "PLAN_APPROVED", "EXECUTING", "VERIFYING", "VERIFIED", "PUBLISHING", "PUBLISHED", "RECONCILIATION_REQUIRED"]
+    },
+    "base": {
+      "type": "object",
+      "required": ["kind", "schemaVersion", "id", "projectId", "changeId"],
+      "properties": {
+        "kind": { "type": "string" },
+        "schemaVersion": { "const": "0.1.0" },
+        "id": { "$ref": "#/$defs/id" },
+        "projectId": { "$ref": "#/$defs/id" },
+        "changeId": { "$ref": "#/$defs/id" }
+      }
+    },
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "sha256"],
+      "properties": {
+        "kind": {
+          "enum": [
+            "Requirement", "Plan", "Authorization", "Evidence", "RiskAssessment", "StateTransition",
+            "RequirementSet", "ProjectSnapshot", "Policy", "ScopedPolicy", "DecisionSet", "GuidanceBundle",
+            "SensorBundle", "Toolchain", "CommandLog", "CheckSet", "EvidenceSet", "ReleaseManifest"
+          ]
+        },
+        "id": { "$ref": "#/$defs/id" },
+        "sha256": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "refs": { "type": "array", "items": { "$ref": "#/$defs/ref" }, "uniqueItems": true },
+    "ids": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
+    "criterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "expected"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "condition": { "$ref": "#/$defs/text" },
+        "expected": { "$ref": "#/$defs/text" }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "phaseIndex", "description", "dependsOn", "criteria", "commandIds"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "phaseIndex": { "$ref": "#/$defs/positive" },
+        "description": { "$ref": "#/$defs/text" },
+        "dependsOn": { "$ref": "#/$defs/ids" },
+        "criteria": { "$ref": "#/$defs/ids" },
+        "commandIds": { "$ref": "#/$defs/ids" }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "criterionId", "commandIds", "expectedResult"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "criterionId": { "$ref": "#/$defs/id" },
+        "commandIds": { "$ref": "#/$defs/ids", "minItems": 1 },
+        "expectedResult": { "$ref": "#/$defs/text" }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operations", "targets"],
+      "properties": {
+        "operations": {
+          "type": "array",
+          "items": { "enum": ["approve-requirements", "approve-plan", "edit-local", "run-check", "commit-local", "publish"] },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "targets": { "type": "array", "items": { "$ref": "#/$defs/text" }, "minItems": 1, "uniqueItems": true }
+      }
+    },
+    "command": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "executableSha256", "argv", "cwd", "envKeys", "timeoutMs"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "executableSha256": { "$ref": "#/$defs/digest" },
+        "argv": {
+          "type": "array",
+          "prefixItems": [{ "$ref": "#/$defs/text" }],
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "cwd": { "oneOf": [{ "const": "." }, { "$ref": "#/$defs/path" }] },
+        "envKeys": { "$ref": "#/$defs/ids" },
+        "timeoutMs": { "$ref": "#/$defs/positive" }
+      }
+    },
+    "sensorReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sensorId", "expectedIds", "evaluatedIds", "findings", "verdict"],
+      "properties": {
+        "sensorId": { "$ref": "#/$defs/id" },
+        "expectedIds": { "$ref": "#/$defs/ids" },
+        "evaluatedIds": { "$ref": "#/$defs/ids" },
+        "findings": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "verdict": { "enum": ["PASS", "FAIL", "NOT_APPLICABLE", "INCONCLUSIVE"] },
+        "reasonCode": { "$ref": "#/$defs/id" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "verdict": { "const": "PASS" } } },
+          "then": { "properties": { "expectedIds": { "minItems": 1 }, "evaluatedIds": { "minItems": 1 }, "findings": { "maxItems": 0 } } }
+        },
+        {
+          "if": { "properties": { "verdict": { "enum": ["NOT_APPLICABLE", "INCONCLUSIVE"] } } },
+          "then": { "required": ["reasonCode"] }
+        }
+      ]
+    },
+    "signal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ruleId", "outcome", "floor", "observedIn"],
+      "properties": {
+        "ruleId": { "$ref": "#/$defs/id" },
+        "outcome": { "enum": ["matched", "clear", "unknown"] },
+        "floor": { "$ref": "#/$defs/level" },
+        "observedIn": { "$ref": "#/$defs/refs", "minItems": 1 }
+      }
+    },
+    "Requirement": {
+      "$ref": "#/$defs/base",
+      "unevaluatedProperties": false,
+      "required": ["statement", "criteria"],
+      "properties": {
+        "kind": { "const": "Requirement" },
+        "statement": { "$ref": "#/$defs/text" },
+        "criteria": { "type": "array", "items": { "$ref": "#/$defs/criterion" }, "minItems": 1 }
+      }
+    },
+    "Plan": {
+      "$ref": "#/$defs/base",
+      "unevaluatedProperties": false,
+      "required": ["requirements", "baseline", "writePaths", "tasks", "checks"],
+      "properties": {
+        "kind": { "const": "Plan" },
+        "requirements": { "$ref": "#/$defs/ref", "properties": { "kind": { "const": "RequirementSet" } } },
+        "baseline": { "$ref": "#/$defs/ref", "properties": { "kind": { "const": "ProjectSnapshot" } } },
+        "writePaths": { "type": "array", "items": { "$ref": "#/$defs/path" }, "uniqueItems": true },
+        "tasks": { "type": "array", "items": { "$ref": "#/$defs/task" }, "minItems": 1 },
+        "checks": { "type": "array", "items": { "$ref": "#/$defs/check" }, "minItems": 1 }
+      }
+    },
+    "Authorization": {
+      "$ref": "#/$defs/base",
+      "unevaluatedProperties": false,
+      "required": ["phase", "decision", "issuerId", "requestId", "epoch", "issuedAt", "expiresAt", "scope", "bindings"],
+      "properties": {
+        "kind": { "const": "Authorization" },
+        "phase": { "$ref": "#/$defs/phase" },
+        "decision": { "enum": ["granted", "denied"] },
+        "issuerId": { "$ref": "#/$defs/id" },
+        "requestId": { "$ref": "#/$defs/id" },
+        "epoch": { "$ref": "#/$defs/positive" },
+        "issuedAt": { "$ref": "#/$defs/instant" },
+        "expiresAt": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/instant" }] },
+        "scope": { "$ref": "#/$defs/scope" },
+        "bindings": { "$ref": "#/$defs/refs", "minItems": 1 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "phase": { "enum": ["execution", "publication"] }, "decision": { "const": "granted" } } },
+          "then": { "properties": { "expiresAt": { "$ref": "#/$defs/instant" } } }
+        },
+        {
+          "if": { "properties": { "phase": { "const": "requirements" } } },
+          "then": { "properties": { "scope": { "properties": { "operations": { "items": { "const": "approve-requirements" } } } } } }
+        },
+        {
+          "if": { "properties": { "phase": { "const": "plan" } } },
+          "then": { "properties": { "scope": { "properties": { "operations": { "items": { "const": "approve-plan" } } } } } }
+        },
+        {
+          "if": { "properties": { "phase": { "const": "execution" } } },
+          "then": {
+            "properties": { "scope": { "properties": { "operations": { "items": { "enum": ["edit-local", "run-check", "commit-local"] } } } } }
+          }
+        },
+        {
+          "if": { "properties": { "phase": { "const": "publication" } } },
+          "then": { "properties": { "scope": { "properties": { "operations": { "items": { "const": "publish" } } } } } }
+        }
+      ]
+    },
+    "Evidence": {
+      "$ref": "#/$defs/base",
+      "unevaluatedProperties": false,
+      "required": ["type", "attemptId", "producerId", "startedAt", "finishedAt", "inputs"],
+      "properties": {
+        "kind": { "const": "Evidence" },
+        "type": { "enum": ["command", "sensor"] },
+        "attemptId": { "$ref": "#/$defs/id" },
+        "producerId": { "$ref": "#/$defs/id" },
+        "startedAt": { "$ref": "#/$defs/instant" },
+        "finishedAt": { "$ref": "#/$defs/instant" },
+        "inputs": { "$ref": "#/$defs/refs", "minItems": 1 }
+      },
+      "oneOf": [
+        {
+          "required": ["command", "termination", "exitCode", "stdoutSha256", "stderrSha256", "before", "after"],
+          "properties": {
+            "type": { "const": "command" },
+            "command": { "$ref": "#/$defs/command" },
+            "termination": { "enum": ["exited", "timeout", "interrupted", "start-failed", "capture-failed"] },
+            "exitCode": { "type": ["integer", "null"], "minimum": -2147483648, "maximum": 4294967295 },
+            "stdoutSha256": { "oneOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+            "stderrSha256": { "oneOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+            "before": { "$ref": "#/$defs/ref", "properties": { "kind": { "const": "ProjectSnapshot" } } },
+            "after": {
+              "oneOf": [
+                { "$ref": "#/$defs/ref", "properties": { "kind": { "const": "ProjectSnapshot" } } },
+                { "type": "null" }
+              ]
+            }
+          },
+          "allOf": [{
+            "if": { "properties": { "termination": { "const": "exited" } } },
+            "then": {
+              "properties": {
+                "exitCode": { "type": "integer" },
+                "stdoutSha256": { "$ref": "#/$defs/digest" },
+                "stderrSha256": { "$ref": "#/$defs/digest" },
+                "after": { "type": "object" }
+              }
+            }
+          }]
+        },
+        {
+          "required": ["report"],
+          "properties": {
+            "type": { "const": "sensor" },
+            "report": { "$ref": "#/$defs/sensorReport" }
+          }
+        }
+      ]
+    },
+    "RiskAssessment": {
+      "$ref": "#/$defs/base",
+      "unevaluatedProperties": false,
+      "required": ["epoch", "checkpoint", "policy", "inputs", "signals", "level", "blocking"],
+      "properties": {
+        "kind": { "const": "RiskAssessment" },
+        "epoch": { "$ref": "#/$defs/positive" },
+        "checkpoint": { "enum": ["planning", "pre-execution", "post-change", "pre-verification", "pre-publication"] },
+        "policy": { "$ref": "#/$defs/ref", "properties": { "kind": { "const": "Policy" } } },
+        "inputs": { "$ref": "#/$defs/refs", "minItems": 1 },
+        "signals": { "type": "array", "items": { "$ref": "#/$defs/signal" }, "minItems": 1 },
+        "level": { "$ref": "#/$defs/level" },
+        "blocking": { "type": "boolean" }
+      }
+    },
+    "StateTransition": {
+      "$ref": "#/$defs/base",
+      "unevaluatedProperties": false,
+      "required": ["eventId", "sequence", "previousSha256", "epoch", "event", "from", "to", "actorId", "at", "refs"],
+      "properties": {
+        "kind": { "const": "StateTransition" },
+        "eventId": { "$ref": "#/$defs/id" },
+        "sequence": { "$ref": "#/$defs/positive" },
+        "previousSha256": { "oneOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+        "epoch": { "$ref": "#/$defs/positive" },
+        "event": {
+          "enum": [
+            "INIT", "APPROVE_REQUIREMENTS", "APPROVE_PLAN", "BEGIN_EXECUTION", "CHECKPOINT", "BEGIN_VERIFICATION",
+            "VERIFICATION_PASSED", "VERIFICATION_FAILED", "BEGIN_PUBLICATION", "PUBLICATION_CONFIRMED",
+            "RECONCILIATION_NEEDED", "RECONCILIATION_RESOLVED", "INVALIDATE", "REVOKE_AUTHORIZATION"
+          ]
+        },
+        "from": { "oneOf": [{ "$ref": "#/$defs/state" }, { "type": "null" }] },
+        "to": { "$ref": "#/$defs/state" },
+        "actorId": { "$ref": "#/$defs/id" },
+        "at": { "$ref": "#/$defs/instant" },
+        "refs": { "$ref": "#/$defs/refs" }
+      },
+      "allOf": [{
+        "if": { "properties": { "event": { "const": "INIT" } } },
+        "then": {
+          "properties": { "sequence": { "const": 1 }, "previousSha256": { "type": "null" }, "epoch": { "const": 1 }, "from": { "type": "null" }, "to": { "const": "DRAFT" }, "refs": { "maxItems": 0 } }
+        },
+        "else": {
+          "properties": { "sequence": { "minimum": 2 }, "previousSha256": { "$ref": "#/$defs/digest" }, "from": { "$ref": "#/$defs/state" }, "refs": { "minItems": 1 } }
+        }
+      }]
+    }
+  }
+}
