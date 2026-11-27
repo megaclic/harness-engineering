@@ -59,6 +59,19 @@ class RiskTests(unittest.TestCase):
         self.policy["rules"][0]["required"] = False
         result = self.assess({})
         self.assertEqual((result["level"], result["blocking"]), ("Fast", False))
+        self.assertEqual(result["signals"][0]["outcome"], "unknown")
+
+    def test_all_checkpoints_select_their_exact_policy_phase(self):
+        base = self.policy["rules"][0]
+        self.policy["rules"] = [{**base, "id": phase, "phases": [phase]}
+                                for phase in ("plan", "execution", "publication")]
+        for checkpoint, phase in (
+            ("planning", "plan"), ("pre-execution", "execution"), ("post-change", "execution"),
+            ("pre-verification", "execution"), ("pre-publication", "publication"),
+        ):
+            with self.subTest(checkpoint=checkpoint):
+                result = self.assess({phase: "clear"}, checkpoint=checkpoint)
+                self.assertEqual([signal["ruleId"] for signal in result["signals"]], [phase])
 
     def test_filters_rules_by_checkpoint(self):
         self.policy["rules"].append({**self.policy["rules"][0], "id": "release", "phases": ["publication"]})
