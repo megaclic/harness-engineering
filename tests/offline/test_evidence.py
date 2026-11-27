@@ -94,6 +94,19 @@ class EvidenceTests(unittest.TestCase):
             self.collect(catalogue=[], backend=lambda _: calls.append(True))
         self.assertEqual(calls, [])
 
+    def test_only_after_snapshot_changed_also_blocks_proof(self):
+        snapshots = iter([self.candidate, {**self.candidate, "headCommit": "d"*40}])
+        record = self.collect(snapshot=lambda: next(snapshots))
+        with self.assertRaisesRegex(EvidenceError, "another candidate"):
+            self.green(record)
+
+    def test_stderr_integrity_is_checked_independently(self):
+        record = self.collect()
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("UPDATE attempts SET stderr = ?", (b"tampered stderr",))
+        with self.assertRaisesRegex(EvidenceError, "digest"):
+            self.green(record)
+
     def test_authorization_denial_and_repeat_attempt_never_run_backend(self):
         calls = []
         backend = lambda _: calls.append(True) or CommandResult("exited", 0, b"", b"")

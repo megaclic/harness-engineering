@@ -103,6 +103,13 @@ class AuthorizationTests(unittest.TestCase):
         self.request["bindings"][0] = ref(self.risk)
         self.assertEqual(require_authorization(self.request, self.confirm(), **self.context()), digest(self.request))
 
+    def test_unknown_at_approval_time_is_not_repaired_by_a_later_clear_result(self):
+        latest = dict(self.risk)
+        self.risk["blocking"] = True
+        self.request["bindings"][0] = ref(self.risk)
+        with self.assertRaisesRegex(AuthorizationError, "risk blocks"):
+            require_authorization(self.request, self.confirm(), **(self.context() | {"current_risk": latest}))
+
     def test_ledger_guard_requires_human_confirmation(self):
         self.policy.update(phase="requirements", scope={"operations": ["approve-requirements"], "targets": ["req"]})
         self.request.update(phase="requirements", scope=self.policy["scope"], expiresAt=None,
@@ -115,6 +122,9 @@ class AuthorizationTests(unittest.TestCase):
         initial = init_record()
         event = transition(initial, "APPROVE_REQUIREMENTS", "REQUIREMENTS_APPROVED")
         event["refs"] = [ref(self.request)]
+        with self.assertRaisesRegex(AuthorizationError, "outside the request"):
+            guard_transition({**event, "refs": [reference("Authorization")]}, request=self.request,
+                             approval=approval, target="req", **context)
         with tempfile.TemporaryDirectory() as temp:
             ledger = Ledger(Path(temp) / "state.db", contracts=self.contracts)
             ledger.append(initial)
