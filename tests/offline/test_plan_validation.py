@@ -115,6 +115,11 @@ class PlanTests(unittest.TestCase):
         with self.assertRaisesRegex(PlanError, "scope.*Policy"):
             self.verify()
 
+    def test_rejects_wrong_reference_id_even_with_the_correct_hash(self):
+        self.plan["baseline"]["id"] = "wrong-id"
+        with self.assertRaisesRegex(PlanError, "unresolved reference to ProjectSnapshot wrong-id"):
+            self.verify()
+
     def test_rejects_two_versions_of_a_requirement_in_the_same_set(self):
         other = {**self.requirement, "statement": "Other revision"}
         self.requirements["requirements"].append(ref(other))

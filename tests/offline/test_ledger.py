@@ -110,6 +110,13 @@ class LedgerTests(unittest.TestCase):
                     self.ledger.append({**event, field: value}, check_guard=accept_fixture)
                 self.assert_head(self.initial)
 
+    def test_rejects_event_from_wrong_state_even_with_its_usual_destination(self):
+        self.init()
+        event = transition(self.initial, "APPROVE_PLAN", "PLAN_APPROVED")
+        with self.assertRaisesRegex(LedgerError, "illegal transition: APPROVE_PLAN from DRAFT"):
+            self.ledger.append(event, check_guard=accept_fixture)
+        self.assert_head(self.initial)
+
     def test_rejects_missing_or_mismatched_guard(self):
         self.init()
         event = transition(self.initial, "APPROVE_REQUIREMENTS", "REQUIREMENTS_APPROVED")
@@ -183,6 +190,19 @@ class LedgerTests(unittest.TestCase):
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("UPDATE events SET body = ?", ("invalid text",))
         with self.assertRaisesRegex(LedgerError, "history body"):
+            self.audit()
+
+    def test_audit_rejects_broken_predecessor_even_when_checksums_match(self):
+        self.init()
+        event = transition(self.initial, "APPROVE_REQUIREMENTS", "REQUIREMENTS_APPROVED")
+        self.ledger.append(event, check_guard=accept_fixture)
+        invalid = {**event, "previousSha256": "b" * 64}
+        invalid_sha = digest(invalid)
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("UPDATE events SET body = ?, sha256 = ? WHERE sequence = 2",
+                       (canonical_bytes(invalid), invalid_sha))
+            db.execute("UPDATE heads SET sha256 = ?", (invalid_sha,))
+        with self.assertRaisesRegex(LedgerError, "broken history chain"):
             self.audit()
 
     def test_reconciliation_and_epoch_reset_follow_guarded_edges(self):

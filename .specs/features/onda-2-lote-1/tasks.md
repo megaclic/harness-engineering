@@ -7,3 +7,4 @@
 - [x] T3 — Registro transacional. `tests.offline.test_ledger`. 11 testes aprovados, 32 no gate cumulativo.
 - [x] T1 revisão — Cobertura do catálogo e resolução de referências verificadas na abertura do pacote.
 - [x] T3 revisão — Origem, sequência e hash anterior testados separadamente. 34 testes no gate cumulativo.
+- [x] T2 e T3 revisão — Regressões por ID de referência incorreto, etapa indevida e elo de histórico quebrado. 37 testes no gate cumulativo.
