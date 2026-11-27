@@ -20,3 +20,5 @@ python -m unittest discover -s tests/offline
 `ledger-audit` é somente leitura e verifica a cadeia de uma mudança. A biblioteca `Ledger` grava estados em SQLite local. Cada etapa após `INIT` exige que o chamador confiável forneça a condição que determina o destino, e a CLI só oferece consulta. O registro identifica replays pelo ID do evento e conteúdo sem os carimbos de envelope `id`, `sequence`, `previousSha256` e `at`. Mantenha o banco em diretório controlado pelo Harness. A implementação da identidade humana e do isolamento tem gates próprios no plano do MVP.
 
 [Escopo e critérios](.specs/features/onda-2-lote-1/spec.md) · [Tarefas](.specs/features/onda-2-lote-1/tasks.md)
+
+`harness.control.risk.assess_risk` calcula um registro de risco a partir da política e dos resultados de regras fornecidos pelo Control. Um sinal obrigatório ausente ou indeterminado retorna Critical com bloqueio. O nível máximo se mantém na mesma época. [Escopo e critérios do risco](.specs/features/onda-2-t4/spec.md)
