@@ -9,8 +9,23 @@ from jsonschema import Draft202012Validator, FormatChecker
 from jsonschema.exceptions import SchemaError, ValidationError
 from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
+from referencing.jsonschema import UnknownDialect
 
-SCHEMAS = ("contracts-0.1.0.json", "auxiliary-0.1.0.json")
+DIALECT = "https://json-schema.org/draft/2020-12/schema"
+SCHEMAS = {
+    "contracts-0.1.0.json": (
+        "urn:harness-engineering:contracts:0.1.0",
+        ("Requirement", "Plan", "Authorization", "Evidence", "RiskAssessment", "StateTransition"),
+    ),
+    "auxiliary-0.1.0.json": (
+        "urn:harness-engineering:auxiliary-contracts:0.1.0",
+        (
+            "RequirementSet", "ProjectSnapshot", "Policy", "ScopedPolicy", "DecisionSet",
+            "GuidanceBundle", "SensorBundle", "Toolchain", "CommandLog", "CheckSet",
+            "EvidenceSet", "ReleaseManifest",
+        ),
+    ),
+}
 
 
 class ContractError(ValueError):
@@ -60,27 +75,54 @@ def digest(value) -> str:
     return hashlib.sha256(canonical_bytes(value)).hexdigest()
 
 
+def _check_local_references(registry, schema_id, resource):
+    resolver = registry.resolver(schema_id)
+    pending = [resource]
+    while pending:
+        node = pending.pop()
+        schema = node.contents
+        if isinstance(schema, bool):
+            continue
+        if node is not resource and ("$id" in schema or "$schema" in schema):
+            raise ContractError("nested schema IDs and dialects are outside the local bundle profile")
+        if "$dynamicRef" in schema:
+            raise ContractError("dynamic references are outside the local bundle profile")
+        if "$ref" in schema:
+            target = resolver.lookup(schema["$ref"]).contents
+            if not isinstance(target, (dict, bool)):
+                raise ContractError(f"reference does not point to a schema: {schema['$ref']}")
+        pending.extend(node.subresources())
+
+
 class Contracts:
     """Validate records using only the versioned schemas supplied with Control."""
 
     def __init__(self, schema_directory=None):
         directory = schema_directory if schema_directory is not None else files(__package__).joinpath("schemas")
         registry = Registry()
+        resources = {}
         references = {}
-        for filename in SCHEMAS:
+        for filename, (schema_id, kinds) in SCHEMAS.items():
             try:
                 schema = parse_json(directory.joinpath(filename).read_bytes())
+                if not isinstance(schema, dict) or schema.get("$schema") != DIALECT or schema.get("$id") != schema_id:
+                    raise ContractError("unexpected schema dialect or identifier")
                 Draft202012Validator.check_schema(schema)
-                schema_id = schema["$id"]
-                registry = registry.with_resource(schema_id, Resource.from_contents(schema))
-                for variant in schema["oneOf"]:
-                    ref = variant["$ref"]
-                    kind = ref.rsplit("/", 1)[-1]
-                    if kind in references:
-                        raise ContractError(f"duplicate contract kind: {kind}")
-                    references[kind] = schema_id + ref
+                expected = [{"$ref": f"#/$defs/{kind}"} for kind in kinds]
+                routes = schema["oneOf"]
+                if len(routes) != len(expected) or any(routes.count(route) != 1 for route in expected):
+                    raise ContractError("schema must expose every registered contract exactly once")
+                resource = Resource.from_contents(schema)
+                resources[schema_id] = resource
+                registry = registry.with_resource(schema_id, resource)
+                references.update((kind, f"{schema_id}#/$defs/{kind}") for kind in kinds)
             except (OSError, SchemaError, ContractError, KeyError, TypeError, AttributeError) as error:
                 raise ContractError(f"invalid or missing local schema {filename}: {error}") from error
+        for schema_id, resource in resources.items():
+            try:
+                _check_local_references(registry, schema_id, resource)
+            except (Unresolvable, UnknownDialect, ContractError) as error:
+                raise ContractError(f"invalid local schema references for {schema_id}: {error}") from error
         formats = FormatChecker()
         if "date-time" not in formats.checkers:
             raise ContractError("local schema date-time checker is unavailable")

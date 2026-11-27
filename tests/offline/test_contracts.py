@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from importlib.resources import files
 from unittest.mock import patch
 
 from harness.control.contracts import ContractError, Contracts, canonical_bytes, digest, parse_json
@@ -67,6 +68,30 @@ class ContractTests(unittest.TestCase):
             (directory / "contracts-0.1.0.json").write_text('{"type":7}', encoding="utf-8")
             with self.assertRaisesRegex(ContractError, "invalid or missing local schema"):
                 Contracts(directory)
+
+    def test_schema_bundle_rejects_wrong_dialect_missing_kind_and_unresolved_refs(self):
+        schemas = files("harness.control").joinpath("schemas")
+        core_name = "contracts-0.1.0.json"
+        auxiliary_name = "auxiliary-0.1.0.json"
+        for scenario in ("dialect", "missing kind", "local ref", "cross-file ref"):
+            with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as temp:
+                directory = Path(temp)
+                core = json.loads(schemas.joinpath(core_name).read_bytes())
+                auxiliary = json.loads(schemas.joinpath(auxiliary_name).read_bytes())
+                if scenario == "dialect":
+                    core["$schema"] = "urn:unknown-draft"
+                elif scenario == "missing kind":
+                    core["oneOf"].pop(0)
+                elif scenario == "local ref":
+                    del core["$defs"]["criterion"]
+                else:
+                    auxiliary["$defs"]["treeEntry"]["properties"]["sha256"]["$ref"] = (
+                        core["$id"] + "#/$defs/unknown"
+                    )
+                (directory / core_name).write_text(json.dumps(core), encoding="utf-8")
+                (directory / auxiliary_name).write_text(json.dumps(auxiliary), encoding="utf-8")
+                with self.assertRaisesRegex(ContractError, "local schema"):
+                    Contracts(directory)
 
     def test_cli_reports_digest_and_fails_for_invalid_record(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -97,6 +97,19 @@ class LedgerTests(unittest.TestCase):
             self.ledger.append(forged, check_guard=accept_fixture)
         self.assert_head(self.initial)
 
+    def test_checks_source_sequence_and_previous_hash_independently(self):
+        self.init()
+        event = transition(self.initial, "APPROVE_REQUIREMENTS", "REQUIREMENTS_APPROVED")
+        for field, value, diagnostic in (
+            ("from", "VERIFIED", "transition source"),
+            ("sequence", 3, "stale transition"),
+            ("previousSha256", "b" * 64, "stale transition"),
+        ):
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(LedgerError, diagnostic):
+                    self.ledger.append({**event, field: value}, check_guard=accept_fixture)
+                self.assert_head(self.initial)
+
     def test_rejects_missing_or_mismatched_guard(self):
         self.init()
         event = transition(self.initial, "APPROVE_REQUIREMENTS", "REQUIREMENTS_APPROVED")
