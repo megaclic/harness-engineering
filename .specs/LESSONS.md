@@ -26,6 +26,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: M4, M6, M7, M8 e M11 em validation.md (control)
 - last seen: 2026-11-27T18:31:37Z
 
+### L-003 - Use regras distintas por fase para detectar erros no mapeamento dos pontos de controle.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `risk` · harmful: 0
+- features: onda-2-t4
+- evidence: harness/control/risk.py:9, relatório de validação de T4 (risk)
+- last seen: 2026-11-27T18:45:12Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

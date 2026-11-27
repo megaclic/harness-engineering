@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 3,
+  "next_id": 4,
   "lessons": [
     {
       "id": "L-001",
@@ -40,6 +40,24 @@
       ],
       "created": "2026-11-27T18:31:37Z",
       "last_seen": "2026-11-27T18:31:37Z"
+    },
+    {
+      "id": "L-003",
+      "key": "surviving_mutant::use regras distintas por fase para detectar erros no mapeamento dos pontos de controle",
+      "text": "Use regras distintas por fase para detectar erros no mapeamento dos pontos de controle.",
+      "signal": "surviving_mutant",
+      "scope": "risk",
+      "status": "candidate",
+      "features": [
+        "onda-2-t4"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "harness/control/risk.py:9, relatório de validação de T4 (risk)"
+      ],
+      "created": "2026-11-27T18:45:12Z",
+      "last_seen": "2026-11-27T18:45:12Z"
     }
   ]
 }
