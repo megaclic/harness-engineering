@@ -4,7 +4,7 @@ import hmac
 from dataclasses import dataclass
 from datetime import datetime
 
-from .contracts import ContractError, Contracts, canonical_bytes, digest
+from .contracts import ContractError, Contracts, canonical_bytes, digest, parse_json
 
 _BINDINGS = {
     "requirements": {"RequirementSet", "DecisionSet", "ScopedPolicy"},
@@ -55,6 +55,7 @@ def _key(keys, actor_id):
 def confirm_locally(request, *, operator_id, key, approved_risk=None, read_confirmation=input, contracts=None):
     """Show the exact request on the local operator channel and authenticate their explicit act."""
     contracts = contracts if contracts is not None else Contracts()
+    request = parse_json(canonical_bytes(request))
     contracts.validate(request)
     if request["kind"] != "Authorization" or request["issuerId"] != operator_id:
         raise AuthorizationError("request does not belong to this operator")

@@ -71,6 +71,16 @@ class AuthorizationTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(AuthorizationError):
                 require_authorization(self.request, approval, **(self.context() | change))
 
+    def test_confirmation_signs_the_displayed_copy_even_if_original_changes(self):
+        original = dict(self.request)
+        def response(prompt):
+            self.request["id"] = "changed-after-display"
+            return "granted request-1"
+        approval = self.confirm(response)
+        with self.assertRaisesRegex(AuthorizationError, "receipt"):
+            require_authorization(self.request, approval, **self.context())
+        self.assertEqual(require_authorization(original, approval, **self.context()), digest(original))
+
     def test_publication_binds_one_exact_destination(self):
         self.policy.update(phase="publication", scope={"operations": ["publish"], "targets": ["one", "two"]})
         self.risk["checkpoint"] = "pre-publication"
