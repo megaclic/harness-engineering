@@ -18,6 +18,8 @@ class EvidenceTests(unittest.TestCase):
         self.candidate = fixtures["ProjectSnapshot"]
         self.command = fixtures["Policy"]["commandCatalog"][0]
         self.inputs = [reference(kind) for kind in ("Plan", "Authorization", "Toolchain", "ScopedPolicy", "CommandLog")]
+        for index, item in enumerate(self.inputs, start=1):
+            item["sha256"] = f"{index:064x}"
         self.arguments = dict(attempt_id="attempt-1", project_id="pilot", change_id="change-1",
                               producer_id="collector", command=self.command, inputs=self.inputs,
                               catalogue=[self.command], snapshot=lambda: self.candidate, authorize=lambda _: True)
@@ -67,6 +69,30 @@ class EvidenceTests(unittest.TestCase):
             raise EvidenceError("invalid dependency")
         with self.assertRaisesRegex(EvidenceError, "invalid dependency"):
             self.green(record, require_valid=invalid)
+
+    def test_all_inputs_and_candidate_are_checked_for_invalidation(self):
+        record = self.collect()
+        for expected in [*self.inputs, record["before"]]:
+            def check(sha):
+                if sha == expected["sha256"]:
+                    raise EvidenceError("invalid dependency")
+            with self.assertRaisesRegex(EvidenceError, "invalid dependency"):
+                self.green(record, require_valid=check)
+
+    def test_snapshot_change_during_backend_is_not_hidden_by_shared_dict(self):
+        def backend(command):
+            self.candidate["headCommit"] = "c" * 40
+            return CommandResult("exited", 0, b"", b"")
+        record = self.collect(backend=backend)
+        self.assertNotEqual(record["before"], record["after"])
+        with self.assertRaisesRegex(EvidenceError, "another candidate"):
+            self.green(record)
+
+    def test_non_catalogue_command_never_runs_backend(self):
+        calls = []
+        with self.assertRaisesRegex(EvidenceError, "catalogue"):
+            self.collect(catalogue=[], backend=lambda _: calls.append(True))
+        self.assertEqual(calls, [])
 
     def test_authorization_denial_and_repeat_attempt_never_run_backend(self):
         calls = []

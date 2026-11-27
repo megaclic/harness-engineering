@@ -64,11 +64,24 @@ class AuthorizationTests(unittest.TestCase):
             {"scoped_policy": {**self.policy, "projectId": "other"}},
             {"scoped_policy": {**self.policy, "authorizedIssuerIds": ["another"]}},
             {"scope": {"operations": ["run-check"], "targets": ["elsewhere"]}},
+            {"scope": {"operations": ["edit-local"], "targets": ["unit"]}},
             {"expected_bindings": self.request["bindings"][:-1]},
             {"revoked": [digest(self.request)]},
         ):
             with self.subTest(change=change), self.assertRaises(AuthorizationError):
                 require_authorization(self.request, approval, **(self.context() | change))
+
+    def test_publication_binds_one_exact_destination(self):
+        self.policy.update(phase="publication", scope={"operations": ["publish"], "targets": ["one", "two"]})
+        self.risk["checkpoint"] = "pre-publication"
+        self.request.update(phase="publication", scope=self.policy["scope"], bindings=[
+            ref(self.risk), ref(self.policy), reference("ReleaseManifest"), reference("EvidenceSet")])
+        context = self.context() | {"phase": "publication"}
+        with self.assertRaisesRegex(AuthorizationError, "one exact target"):
+            require_authorization(self.request, self.confirm(), **context)
+        self.request["scope"] = {"operations": ["publish"], "targets": ["one"]}
+        context = self.context() | {"phase": "publication"}
+        self.assertEqual(require_authorization(self.request, self.confirm(), **context), digest(self.request))
 
     def test_expiration_boundary(self):
         approval = self.confirm()

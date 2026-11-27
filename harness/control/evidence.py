@@ -47,6 +47,8 @@ class EvidenceCollector:
                 catalogue, backend, snapshot, authorize):
         if command not in catalogue:
             raise EvidenceError("command is not in the approved catalogue")
+        command = parse_json(canonical_bytes(command))
+        inputs = parse_json(canonical_bytes(inputs))
         if {item["kind"] for item in inputs} != {"Plan", "Authorization", "Toolchain", "ScopedPolicy", "CommandLog"}:
             raise EvidenceError("command inputs must bind plan, authorization, toolchain, policy and log")
         # Reserve before any effect. An incomplete reservation remains inconclusive.
@@ -55,7 +57,7 @@ class EvidenceCollector:
                 db.execute("INSERT INTO attempts(id) VALUES (?)", (attempt_id,))
             except sqlite3.IntegrityError as error:
                 raise EvidenceError("attempt ID already used; reconcile before retrying") from error
-        before = snapshot()
+        before = parse_json(canonical_bytes(snapshot()))
         self.contracts.validate(before)
         if before["kind"] != "ProjectSnapshot" or (before["projectId"], before["changeId"]) != (project_id, change_id):
             raise EvidenceError("snapshot scope mismatch")
@@ -72,7 +74,7 @@ class EvidenceCollector:
         result = backend(parse_json(canonical_bytes(command)))
         if not isinstance(result, CommandResult):
             raise EvidenceError("backend did not return a captured command result")
-        after = snapshot()
+        after = parse_json(canonical_bytes(snapshot()))
         self.contracts.validate(after)
         if after["kind"] != "ProjectSnapshot" or (after["projectId"], after["changeId"]) != (project_id, change_id):
             raise EvidenceError("snapshot scope mismatch")
