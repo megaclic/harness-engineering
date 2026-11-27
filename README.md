@@ -22,3 +22,5 @@ python -m unittest discover -s tests/offline
 [Escopo e critérios](.specs/features/onda-2-lote-1/spec.md) · [Tarefas](.specs/features/onda-2-lote-1/tasks.md)
 
 `harness.control.risk.assess_risk` calcula um registro de risco a partir da política e dos resultados de regras fornecidos pelo Control. Um sinal obrigatório ausente ou indeterminado retorna Critical com bloqueio. O nível máximo se mantém na mesma época. [Escopo e critérios do risco](.specs/features/onda-2-t4/spec.md)
+
+O lote T5–T7 acrescenta confirmação local autenticada por chave de operador, registro SQLite de dependências invalidadas e captura de resultados de um backend controlado. As APIs recebem contexto confiável do Control, incluindo chaves, política, validade e catálogo de comandos. As chaves devem ser provisionadas e guardadas fora do alcance do Agent. A qualificação das identidades do sistema e dos executores em VM pertence a T8 e T9. [Escopo e critérios](.specs/features/onda-2-lote-2/spec.md)
