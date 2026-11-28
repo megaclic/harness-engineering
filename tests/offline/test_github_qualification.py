@@ -59,6 +59,26 @@ class GitHubQualificationTests(unittest.TestCase):
             with self.assertRaisesRegex(QualificationError, "missing GitHub runner context"):
                 github_context("Windows")
 
+    def test_runner_context_rejects_injected_github_token(self):
+        context = {
+            "GITHUB_ACTIONS": "true",
+            "GITHUB_JOB": "qualify-windows",
+            "GITHUB_REPOSITORY": "example/harness-engineering",
+            "GITHUB_RUN_ATTEMPT": "1",
+            "GITHUB_RUN_ID": "123",
+            "GITHUB_SHA": "a" * 40,
+            "GITHUB_TOKEN": "test-token-not-a-secret",
+            "GITHUB_WORKFLOW": "runner-qualification",
+            "RUNNER_ARCH": "X64",
+            "RUNNER_NAME": "GitHub Actions test runner",
+            "RUNNER_OS": "Windows",
+        }
+        with patch.dict(os.environ, context, clear=True):
+            with self.assertRaisesRegex(
+                QualificationError, "GITHUB_TOKEN was injected into the command environment"
+            ):
+                github_context("Windows")
+
     def test_commit_check_rejects_a_different_checkout(self):
         captured = Captured(("git", "rev-parse", "HEAD"), "exited", 0, b"wrong\n", b"")
         with patch.object(qualification, "run_captured", return_value=captured):
