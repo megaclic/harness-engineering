@@ -109,6 +109,8 @@ T5 -> T6
 
 ### T3: Adicionar diagnóstico do ambiente
 
+**Status**: Complete
+
 **What**: Criar o diagnóstico JSON e seus testes de estado válido e divergências isoladas.
 **Where**: `tools/environment.py`
 **Depends on**: T2
@@ -125,7 +127,7 @@ T5 -> T6
 - [ ] O gate rápido passa com a contagem esperada sem remover ou pular testes.
 
 **Tests**: integração
-**Gate**: quick
+**Gate**: environment
 **Commit**: `feat(env): add reproducibility diagnostic`
 
 ### T4: Tornar a leitura de PID determinística

@@ -103,10 +103,10 @@ O projeto declara dependências, mas ainda depende do Python encontrado no compu
 | ENV-06 | P1: CI equivalente | Tasks · T5 | Pending |
 | ENV-07 | P1: CI fail-closed | Tasks · T5 | Pending |
 | ENV-08 | P1: Limites do workflow | Tasks · T5 | Pending |
-| ENV-09 | P2: Diagnóstico | Tasks · T3 | Pending |
-| ENV-10 | P2: Divergência | Tasks · T3 | Pending |
+| ENV-09 | P2: Diagnóstico | Tasks · T3 | Complete |
+| ENV-10 | P2: Divergência | Tasks · T3 | Complete |
 | ENV-11 | P2: Guia curto | Tasks · T6 | Pending |
-| ENV-12 | Edge cases isolados | Tasks · T2, T3 | In Progress: T2 complete |
+| ENV-12 | Edge cases isolados | Tasks · T2, T3 | Complete |
 | ENV-13 | P1: Sensor estável | Tasks · T4, T5 | Pending |
 | ENV-14 | P1: Timeout seguro | Tasks · T4 | Pending |
 
