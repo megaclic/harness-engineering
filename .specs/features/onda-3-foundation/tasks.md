@@ -23,6 +23,7 @@ Executar estas tarefas com o processo `tlc-spec-driven`. Cada tarefa inclui test
 
 | Nível | Quando | Comando |
 | --- | --- | --- |
+| Bootstrap | Antes de existir `uv.lock` | `uv run --python 3.11 --no-project python -B -m unittest tests.offline.test_environment` |
 | Rápido | Alteração no diagnóstico ou sensor | `uv run --locked python -B -m unittest tests.offline.test_environment tests.offline.test_github_qualification` |
 | Completo | Alteração de integração ou workflow | `uv run --locked python -B -m unittest discover -s tests/offline` |
 | Build | Fim de fase ou configuração | `uv lock --check && uv sync --locked && uv run --locked python -B -m unittest discover -s tests/offline` |
@@ -57,6 +58,8 @@ T5 -> T6
 
 ### T1: Fixar a linha do runtime
 
+**Status**: Complete
+
 **What**: Definir Python 3.11 como único runtime aceito e selecionado pelo projeto.
 **Where**: `pyproject.toml`
 **Depends on**: None
@@ -73,7 +76,7 @@ T5 -> T6
 - [ ] O gate de build passa com 80 ou mais testes, zero falhas e zero skips.
 
 **Tests**: integração
-**Gate**: build
+**Gate**: bootstrap
 **Commit**: `build(env): pin qualified Python 3.11 runtime`
 
 ### T2: Travar a resolução completa

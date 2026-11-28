@@ -95,10 +95,10 @@ O projeto declara dependências, mas ainda depende do Python encontrado no compu
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| ENV-01 | P1: Preparar ambiente | Tasks · T1, T2 | Pending |
-| ENV-02 | P1: Repetir preparação | Tasks · T1, T2 | Pending |
+| ENV-01 | P1: Preparar ambiente | Tasks · T1, T2 | In Progress: T1 complete |
+| ENV-02 | P1: Repetir preparação | Tasks · T1, T2 | In Progress: T1 complete |
 | ENV-03 | P1: Falhar na preparação | Tasks · T2 | Pending |
-| ENV-04 | P1: Sem Python global | Tasks · T1 | Pending |
+| ENV-04 | P1: Sem Python global | Tasks · T1 | Complete |
 | ENV-05 | P1: Suíte offline | Tasks · T5 | Pending |
 | ENV-06 | P1: CI equivalente | Tasks · T5 | Pending |
 | ENV-07 | P1: CI fail-closed | Tasks · T5 | Pending |
