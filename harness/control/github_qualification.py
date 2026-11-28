@@ -165,11 +165,41 @@ def _process_alive(pid: int) -> bool:
     return True
 
 
+def _wait_for_child_pid(
+    pid_file: Path,
+    parent: subprocess.Popen,
+    *,
+    timeout: float = 10,
+    clock=time.monotonic,
+    sleep=time.sleep,
+) -> int:
+    deadline = clock() + timeout
+    while clock() < deadline:
+        if pid_file.exists():
+            content = pid_file.read_text(encoding="ascii")
+            if re.fullmatch(r"[1-9][0-9]*\n", content):
+                return int(content)
+        if parent.poll() is not None:
+            raise QualificationError("termination fixture exited before creating child")
+        sleep(0.05)
+    raise QualificationError("timed out waiting for complete child PID")
+
+
+def _terminate_process_tree(parent: subprocess.Popen) -> Captured:
+    if os.name == "nt":
+        return run_captured(["taskkill", "/PID", str(parent.pid), "/T", "/F"], timeout=20)
+    os.killpg(parent.pid, signal.SIGTERM)
+    return Captured(("killpg", str(parent.pid), "SIGTERM"), "exited", 0, b"", b"")
+
+
 def exercise_termination() -> dict:
     child_program = (
         "import pathlib,subprocess,sys,time;"
         "p=subprocess.Popen([sys.executable,'-c','import time; time.sleep(300)']);"
-        "pathlib.Path(sys.argv[1]).write_text(str(p.pid),encoding='ascii');"
+        "target=pathlib.Path(sys.argv[1]);"
+        "temporary=target.with_suffix('.tmp');"
+        "temporary.write_text(str(p.pid)+'\\n',encoding='ascii');"
+        "temporary.replace(target);"
         "print(p.pid,flush=True);time.sleep(300)"
     )
     with tempfile.TemporaryDirectory(prefix="harness-termination-") as directory:
@@ -182,28 +212,11 @@ def exercise_termination() -> dict:
             creationflags=creationflags,
             start_new_session=os.name != "nt",
         )
-        child_pid = None
         try:
-            deadline = time.monotonic() + 10
-            while time.monotonic() < deadline:
-                if pid_file.exists():
-                    child_pid = int(pid_file.read_text(encoding="ascii"))
-                    break
-                if parent.poll() is not None:
-                    raise QualificationError("termination fixture exited before creating child")
-                time.sleep(0.05)
-            if child_pid is None:
-                raise QualificationError("termination fixture did not report child PID")
-
-            if os.name == "nt":
-                termination = run_captured(
-                    ["taskkill", "/PID", str(parent.pid), "/T", "/F"], timeout=20
-                )
-                if termination.termination != "exited" or termination.exit_code != 0:
-                    raise QualificationError("taskkill failed to terminate process tree")
-            else:
-                os.killpg(parent.pid, signal.SIGTERM)
-                termination = Captured(("killpg", str(parent.pid), "SIGTERM"), "exited", 0, b"", b"")
+            child_pid = _wait_for_child_pid(pid_file, parent)
+            termination = _terminate_process_tree(parent)
+            if termination.termination != "exited" or termination.exit_code != 0:
+                raise QualificationError("failed to terminate process tree")
 
             parent.wait(timeout=10)
             deadline = time.monotonic() + 10
@@ -218,7 +231,7 @@ def exercise_termination() -> dict:
             }
         finally:
             if parent.poll() is None:
-                parent.kill()
+                _terminate_process_tree(parent)
                 parent.wait(timeout=10)
             if parent.stdout is not None:
                 parent.stdout.close()
@@ -232,6 +245,15 @@ def exercise_recovery() -> dict:
     if result.termination != "exited" or result.exit_code != 0 or result.stdout != expected_stdout:
         raise QualificationError("recovery command failed after termination check")
     return result.evidence()
+
+
+def exercise_termination_stress(iterations: int) -> dict:
+    if iterations < 1:
+        raise QualificationError("termination stress iterations must be positive")
+    for _ in range(iterations):
+        exercise_termination()
+        exercise_recovery()
+    return {"iterations": iterations, "completed": iterations}
 
 
 def write_evidence(output: Path, evidence: dict) -> str:
@@ -276,10 +298,21 @@ def qualify(expected_os: str, workflow: Path, repository: Path) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--expected-os", choices=("Windows", "Linux"), required=True)
-    parser.add_argument("--workflow", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--expected-os", choices=("Windows", "Linux"))
+    parser.add_argument("--workflow", type=Path)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--repeat-termination", type=int)
     args = parser.parse_args(argv)
+    if args.repeat_termination is not None:
+        try:
+            result = exercise_termination_stress(args.repeat_termination)
+        except (QualificationError, OSError, ValueError, subprocess.SubprocessError) as error:
+            print(json.dumps({"status": "fail", "error": str(error)}), file=sys.stderr)
+            return 1
+        print(json.dumps({"status": "pass", **result}))
+        return 0
+    if args.expected_os is None or args.workflow is None or args.output is None:
+        parser.error("--expected-os, --workflow and --output are required for qualification")
     repository = Path.cwd().resolve()
     try:
         evidence = qualify(args.expected_os, args.workflow.resolve(), repository)

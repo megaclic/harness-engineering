@@ -132,6 +132,8 @@ T5 -> T6
 
 ### T4: Tornar a leitura de PID determinística
 
+**Status**: Complete
+
 **What**: Esperar um PID ASCII completo com prazo limitado, limpeza da árvore e modo de repetição do sensor.
 **Where**: `harness/control/github_qualification.py`
 **Depends on**: T3

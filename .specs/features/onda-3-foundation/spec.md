@@ -107,8 +107,8 @@ O projeto declara dependências, mas ainda depende do Python encontrado no compu
 | ENV-10 | P2: Divergência | Tasks · T3 | Complete |
 | ENV-11 | P2: Guia curto | Tasks · T6 | Pending |
 | ENV-12 | Edge cases isolados | Tasks · T2, T3 | Complete |
-| ENV-13 | P1: Sensor estável | Tasks · T4, T5 | Pending |
-| ENV-14 | P1: Timeout seguro | Tasks · T4 | Pending |
+| ENV-13 | P1: Sensor estável | Tasks · T4, T5 | In Progress: T4 complete |
+| ENV-14 | P1: Timeout seguro | Tasks · T4 | Complete |
 
 **Coverage:** 14 total, 14 mapped to tasks, 14 pending implementation.
 
