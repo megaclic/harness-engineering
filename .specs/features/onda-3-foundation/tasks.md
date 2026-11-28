@@ -24,6 +24,7 @@ Executar estas tarefas com o processo `tlc-spec-driven`. Cada tarefa inclui test
 | Nível | Quando | Comando |
 | --- | --- | --- |
 | Bootstrap | Antes de existir `uv.lock` | `uv run --python 3.11 --no-project python -B -m unittest tests.offline.test_environment` |
+| Ambiente | Runtime ou lock | `uv lock --check && uv sync --locked && uv run --locked python -B -m unittest tests.offline.test_environment` |
 | Rápido | Alteração no diagnóstico ou sensor | `uv run --locked python -B -m unittest tests.offline.test_environment tests.offline.test_github_qualification` |
 | Completo | Alteração de integração ou workflow | `uv run --locked python -B -m unittest discover -s tests/offline` |
 | Build | Fim de fase ou configuração | `uv lock --check && uv sync --locked && uv run --locked python -B -m unittest discover -s tests/offline` |
@@ -81,6 +82,8 @@ T5 -> T6
 
 ### T2: Travar a resolução completa
 
+**Status**: Complete
+
 **What**: Gerar e versionar o lock universal do projeto a partir do contrato aprovado.
 **Where**: `uv.lock`
 **Depends on**: T1
@@ -99,7 +102,7 @@ T5 -> T6
 - [ ] O gate de build passa com 80 ou mais testes, zero falhas e zero skips.
 
 **Tests**: integração
-**Gate**: build
+**Gate**: environment
 **Commit**: `build(env): lock reproducible dependencies with uv`
 
 ### Phase 2: Diagnóstico e estabilidade

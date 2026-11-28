@@ -45,10 +45,10 @@
 ## Handoff
 
 - **Feature**: `.specs/features/onda-3-foundation`
-- **Phase / Task**: Execute — T1 concluída; T2 é a próxima
-- **Completed**: T1
+- **Phase / Task**: Execute — T1 e T2 concluídas; T3 é a próxima
+- **Completed**: T1, T2
 - **In-progress** (file:line): none
-- **Next step**: gerar o lock universal em T2 e executar seu gate.
+- **Next step**: implementar o diagnóstico de ambiente em T3.
 - **Blockers**: none
-- **Uncommitted files**: alterações da T1 aguardando commit local
+- **Uncommitted files**: alterações da T2 aguardando commit local
 - **Branch**: `codex/post-merge-baseline`

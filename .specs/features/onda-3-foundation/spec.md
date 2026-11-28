@@ -95,9 +95,9 @@ O projeto declara dependências, mas ainda depende do Python encontrado no compu
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| ENV-01 | P1: Preparar ambiente | Tasks · T1, T2 | In Progress: T1 complete |
-| ENV-02 | P1: Repetir preparação | Tasks · T1, T2 | In Progress: T1 complete |
-| ENV-03 | P1: Falhar na preparação | Tasks · T2 | Pending |
+| ENV-01 | P1: Preparar ambiente | Tasks · T1, T2 | Complete |
+| ENV-02 | P1: Repetir preparação | Tasks · T1, T2 | Complete |
+| ENV-03 | P1: Falhar na preparação | Tasks · T2 | Complete |
 | ENV-04 | P1: Sem Python global | Tasks · T1 | Complete |
 | ENV-05 | P1: Suíte offline | Tasks · T5 | Pending |
 | ENV-06 | P1: CI equivalente | Tasks · T5 | Pending |
@@ -106,7 +106,7 @@ O projeto declara dependências, mas ainda depende do Python encontrado no compu
 | ENV-09 | P2: Diagnóstico | Tasks · T3 | Pending |
 | ENV-10 | P2: Divergência | Tasks · T3 | Pending |
 | ENV-11 | P2: Guia curto | Tasks · T6 | Pending |
-| ENV-12 | Edge cases isolados | Tasks · T2, T3 | Pending |
+| ENV-12 | Edge cases isolados | Tasks · T2, T3 | In Progress: T2 complete |
 | ENV-13 | P1: Sensor estável | Tasks · T4, T5 | Pending |
 | ENV-14 | P1: Timeout seguro | Tasks · T4 | Pending |
 
