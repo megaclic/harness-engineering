@@ -4,7 +4,37 @@ Primeiro lote do Control local em Python. Os contratos JSON independem do diret�
 
 ## Preparação
 
-Em um ambiente virtual Python 3.11 ou superior, instale o projeto com `python -m pip install .`. Depois de preparar as dependências, validar e executar os testes não exige rede, serviços externos ou credenciais.
+Instale o `uv`. O projeto não exige Python global, ambiente virtual ativado nem `PYTHONPATH`. Na raiz, prepare exatamente o runtime Python 3.11 e as dependências do lock:
+
+```text
+uv sync --locked
+```
+
+Execute a suíte offline pelo mesmo ambiente:
+
+```text
+uv run --locked python -B -m unittest discover -s tests/offline
+```
+
+Confira a versão resolvida, o estado do lock e o comando de teste:
+
+```text
+uv run --locked python tools/environment.py
+```
+
+O diagnóstico retorna JSON e código zero apenas quando Python e lock correspondem ao estado qualificado.
+
+### Falhas de ambiente
+
+| Falha | Ação |
+| --- | --- |
+| O `uv` não obtém Python 3.11 ou uma dependência | Verifique a conexão usada na preparação e repita `uv sync --locked`. Os testes não iniciam após essa falha. |
+| `uv.lock` está ausente ou desatualizado | Não atualize o lock durante o gate. Confirme a mudança de dependências e gere um novo lock em uma tarefa própria. |
+| O diagnóstico retorna código não zero | Leia `pythonVersion`, `lockState` e `error`; corrija a divergência antes de executar testes. |
+
+O [CI de desenvolvimento](.github/workflows/development.yml) executa esses mesmos gates em Windows e Linux hospedados. A [qualificação T8/T9](.github/workflows/runner-qualification.yml) permanece separada e segue o [procedimento de qualificação](docs/qualificacao-github.md).
+
+Depois de preparar as dependências, validar e executar os testes não exige rede, serviços externos ou credenciais.
 
 ```text
 python -m harness validate caminho/do/registro.json
@@ -25,4 +55,4 @@ python -m unittest discover -s tests/offline
 
 O lote T5–T7 acrescenta confirmação local autenticada por chave de operador, registro SQLite de dependências invalidadas e captura de resultados de um backend controlado. As APIs recebem contexto confiável do Control, incluindo chaves, política, validade e catálogo de comandos. As chaves devem ser provisionadas e guardadas fora do alcance do Agent. A qualificação das identidades do sistema e dos executores pertence a T8 e T9. [Escopo e critérios](.specs/features/onda-2-lote-2/spec.md)
 
-A qualificação de T8 e T9 usa exclusivamente runners efêmeros hospedados pelo GitHub. O projeto não cria nem administra VMs locais, runners próprios, Hyper-V, QEMU ou KVM. O [procedimento de qualificação](docs/qualificacao-github.md) e as [instruções do projeto](AGENTS.md) definem essa fronteira para Codex, Claude Code e VS Code.
+A qualificação de T8 e T9 usa exclusivamente runners efêmeros hospedados pelo GitHub. O projeto não cria nem administra VMs locais, runners próprios, Hyper-V, QEMU ou KVM. O procedimento e as [instruções do projeto](AGENTS.md) definem essa fronteira para Codex, Claude Code e VS Code.

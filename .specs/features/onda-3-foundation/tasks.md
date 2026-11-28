@@ -5,7 +5,7 @@
 Executar estas tarefas com o processo `tlc-spec-driven`. Cada tarefa inclui testes, gate, atualização de rastreabilidade e um commit Conventional Commit atômico. Não fazer push, PR, merge ou publicação.
 
 **Design**: `.specs/features/onda-3-foundation/design.md`
-**Status**: In Progress
+**Status**: Done
 
 ## Test Coverage Matrix
 
@@ -185,6 +185,8 @@ T5 -> T6
 **Commit**: `ci(dev): run locked offline gate on hosted runners`
 
 ### T6: Publicar o início rápido do ambiente
+
+**Status**: Complete
 
 **What**: Documentar preparação, teste, diagnóstico e solução das falhas previstas em uma página.
 **Where**: `README.md`

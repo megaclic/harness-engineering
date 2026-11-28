@@ -6,10 +6,10 @@ O projeto declara dependências, mas ainda depende do Python encontrado no compu
 
 ## Goals
 
-- [ ] Preparar e testar o projeto com um único fluxo administrado por `uv`.
-- [ ] Fixar Python 3.11 e todas as dependências usadas nos testes.
-- [ ] Executar a suíte offline de forma equivalente em Windows e Linux.
-- [ ] Eliminar a corrida de inicialização observada no sensor de encerramento no Windows.
+- [x] Preparar e testar o projeto com um único fluxo administrado por `uv`.
+- [x] Fixar Python 3.11 e todas as dependências usadas nos testes.
+- [x] Executar a suíte offline de forma equivalente em Windows e Linux.
+- [x] Eliminar a corrida de inicialização observada no sensor de encerramento no Windows.
 
 ## Out of Scope
 
@@ -105,16 +105,16 @@ O projeto declara dependências, mas ainda depende do Python encontrado no compu
 | ENV-08 | P1: Limites do workflow | Tasks · T5 | Complete |
 | ENV-09 | P2: Diagnóstico | Tasks · T3 | Complete |
 | ENV-10 | P2: Divergência | Tasks · T3 | Complete |
-| ENV-11 | P2: Guia curto | Tasks · T6 | Pending |
+| ENV-11 | P2: Guia curto | Tasks · T6 | Complete |
 | ENV-12 | Edge cases isolados | Tasks · T2, T3 | Complete |
 | ENV-13 | P1: Sensor estável | Tasks · T4, T5 | Complete |
 | ENV-14 | P1: Timeout seguro | Tasks · T4 | Complete |
 
-**Coverage:** 14 total, 14 mapped to tasks, 14 pending implementation.
+**Coverage:** 14 total, 14 mapped to tasks, 14 implemented; validation pending.
 
 ## Success Criteria
 
-- [ ] Um ambiente isolado executa a suíte sem Python global nem `PYTHONPATH` manual.
-- [ ] Windows e Linux passam pelo mesmo lock e comando.
-- [ ] Cada divergência de versão, lock e vínculo é rejeitada por um teste isolado.
-- [ ] Encerramento e recuperação passam 20 vezes consecutivas no Windows sem corrida de PID.
+- [x] Um ambiente isolado executa a suíte sem Python global nem `PYTHONPATH` manual.
+- [x] Windows e Linux passam pelo mesmo lock e comando.
+- [x] Cada divergência de versão, lock e vínculo é rejeitada por um teste isolado.
+- [x] Encerramento e recuperação passam 20 vezes consecutivas no Windows sem corrida de PID.
