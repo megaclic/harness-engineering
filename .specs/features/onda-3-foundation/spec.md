@@ -95,22 +95,22 @@ O projeto declara dependências, mas ainda depende do Python encontrado no compu
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| ENV-01 | P1: Preparar ambiente | Specify | Pending |
-| ENV-02 | P1: Repetir preparação | Specify | Pending |
-| ENV-03 | P1: Falhar na preparação | Specify | Pending |
-| ENV-04 | P1: Sem Python global | Specify | Pending |
-| ENV-05 | P1: Suíte offline | Specify | Pending |
-| ENV-06 | P1: CI equivalente | Specify | Pending |
-| ENV-07 | P1: CI fail-closed | Specify | Pending |
-| ENV-08 | P1: Limites do workflow | Specify | Pending |
-| ENV-09 | P2: Diagnóstico | Specify | Pending |
-| ENV-10 | P2: Divergência | Specify | Pending |
-| ENV-11 | P2: Guia curto | Specify | Pending |
-| ENV-12 | Edge cases isolados | Specify | Pending |
-| ENV-13 | P1: Sensor estável | Specify | Pending |
-| ENV-14 | P1: Timeout seguro | Specify | Pending |
+| ENV-01 | P1: Preparar ambiente | Tasks · T1, T2 | Pending |
+| ENV-02 | P1: Repetir preparação | Tasks · T1, T2 | Pending |
+| ENV-03 | P1: Falhar na preparação | Tasks · T2 | Pending |
+| ENV-04 | P1: Sem Python global | Tasks · T1 | Pending |
+| ENV-05 | P1: Suíte offline | Tasks · T5 | Pending |
+| ENV-06 | P1: CI equivalente | Tasks · T5 | Pending |
+| ENV-07 | P1: CI fail-closed | Tasks · T5 | Pending |
+| ENV-08 | P1: Limites do workflow | Tasks · T5 | Pending |
+| ENV-09 | P2: Diagnóstico | Tasks · T3 | Pending |
+| ENV-10 | P2: Divergência | Tasks · T3 | Pending |
+| ENV-11 | P2: Guia curto | Tasks · T6 | Pending |
+| ENV-12 | Edge cases isolados | Tasks · T2, T3 | Pending |
+| ENV-13 | P1: Sensor estável | Tasks · T4, T5 | Pending |
+| ENV-14 | P1: Timeout seguro | Tasks · T4 | Pending |
 
-**Coverage:** 14 total, 0 mapped to tasks, 14 pending design.
+**Coverage:** 14 total, 14 mapped to tasks, 14 pending implementation.
 
 ## Success Criteria
 

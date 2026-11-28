@@ -45,10 +45,10 @@
 ## Handoff
 
 - **Feature**: `.specs/features/onda-3-foundation`
-- **Phase / Task**: Specify — aguardando aprovação
-- **Completed**: roadmap modular criado; escopo do produto registrado; especificação da Onda 3 preparada
+- **Phase / Task**: Execute — T1 pronta para iniciar
+- **Completed**: roadmap, especificação, design e tarefas da Onda 3 aprovados
 - **In-progress** (file:line): none
-- **Next step**: ler e aprovar `.specs/features/onda-3-foundation/spec.md`; depois criar o design da Onda 3.
-- **Blockers**: aprovação da especificação da Onda 3
-- **Uncommitted files**: none
+- **Next step**: implementar T1 e executar seu gate.
+- **Blockers**: none
+- **Uncommitted files**: planejamento aprovado aguardando commit local
 - **Branch**: `codex/post-merge-baseline`
