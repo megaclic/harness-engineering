@@ -35,6 +35,14 @@ class GitHubQualificationTests(unittest.TestCase):
         self.assertFalse(policy["repositorySecretsReferenced"])
         self.assertFalse(policy["selfHostedRunnerReferenced"])
 
+    def test_workflow_pins_linux_runner_actions_and_read_only_policy(self):
+        policy = validate_workflow_policy(WORKFLOW, "Linux")
+        self.assertEqual(policy["expectedImage"], "ubuntu-24.04")
+        self.assertEqual(policy["permissions"], "contents: read")
+        self.assertFalse(policy["checkoutCredentialsPersisted"])
+        self.assertFalse(policy["repositorySecretsReferenced"])
+        self.assertFalse(policy["selfHostedRunnerReferenced"])
+
     def test_workflow_policy_rejects_secret_and_self_hosted_inputs(self):
         source = WORKFLOW.read_text(encoding="utf-8")
         with tempfile.TemporaryDirectory() as directory:

@@ -24,4 +24,6 @@ Cada execução registra o identificador do workflow e do job, a imagem do runne
 
 O workflow `runner-qualification` usa `windows-2025` para T8. As ações oficiais são fixadas por SHA, o checkout não persiste credenciais e o sensor recusa execução fora do contexto GitHub. A evidência T8 cobre captura exata de stdout e stderr, encerramento da árvore de processos e execução de recuperação após o encerramento.
 
+O mesmo workflow usa `ubuntu-24.04` para T9. O job Linux executa em paralelo e produz evidência separada, com os mesmos controles e hashes. WSL não é aceito como substituto da execução hospedada.
+
 O desenho do workflow deve preservar os níveis Fast, Standard e Critical, a intercambialidade entre Claude Code e Codex, os controles determinísticos, as quatro camadas e as aprovações humanas já decididas. A adoção do GitHub como ambiente de qualificação não transforma publicação em ação automática.

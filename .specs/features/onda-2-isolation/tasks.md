@@ -7,6 +7,7 @@
   - [ ] Executar sem segredos e com token somente leitura.
   - [ ] Registrar isolamento, captura, encerramento e recuperação.
 - [ ] T9 — Qualificar o executor no runner Linux hospedado pelo GitHub.
+  - [x] Implementar o workflow Linux e reutilizar o sensor determinístico sem WSL.
   - [ ] Fixar a imagem do runner e o commit avaliado.
   - [ ] Executar sem segredos e com token somente leitura.
   - [ ] Registrar isolamento, captura, encerramento e recuperação.
