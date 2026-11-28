@@ -1,0 +1,57 @@
+{
+  "observedOn": "2026-11-28",
+  "repository": "megaclic/harness-engineering",
+  "pullRequest": 1,
+  "branchHead": "69246da9309dc72923b18bf3f457279931a2d9ed",
+  "evaluatedMergeCommit": "9d19a6d639a4fa76a931663e483b60b470fbf7a6",
+  "mergeParents": [
+    "50fcca4ac34eafc4037ce5b53d855f8eb1a8b9ff",
+    "69246da9309dc72923b18bf3f457279931a2d9ed"
+  ],
+  "workflow": "runner-qualification",
+  "workflowSha256": "912b8be944da25bab850b88ee7b41483b01221a605aa507235554a9f35701b1c",
+  "sensorSha256": "ec0a06c80d6732e7df35f0c00a84bb951a0c9e24150f898faa26a2569e012c70",
+  "run": {
+    "id": 46199031812,
+    "attempt": 2,
+    "event": "pull_request",
+    "conclusion": "success",
+    "url": "https://github.com/megaclic/harness-engineering/actions/runs/46199031812"
+  },
+  "jobs": {
+    "T8": {
+      "jobId": 141147269301,
+      "os": "Windows",
+      "image": "windows-2025",
+      "architecture": "X64",
+      "pythonVersion": "3.11.9",
+      "evidenceSha256": "fca750ab2f43c7ffd33ca1587a64e105af67ec5d07405f73124e47674e85aa98",
+      "artifactSha256": "f56ec4068769b08c8ac8c307276198a57e8bdf7d41487ad1df1c14e4969a8f94",
+      "status": "pass"
+    },
+    "T9": {
+      "jobId": 141147269013,
+      "os": "Linux",
+      "image": "ubuntu-24.04",
+      "architecture": "X64",
+      "pythonVersion": "3.11.18",
+      "evidenceSha256": "b775cc8ce0a642fc3ff39fe01f0c1ebff79eae0a60dd1ac7518db265fb98e8cb",
+      "artifactSha256": "bc66d171dad595706f92f54949e67e754691c3fc8278b3ef3e83e41c92f123bd",
+      "status": "pass"
+    }
+  },
+  "policy": {
+    "permissions": "contents: read",
+    "checkoutCredentialsPersisted": false,
+    "repositorySecretsReferenced": false,
+    "selfHostedRunnerReferenced": false,
+    "localVirtualization": false
+  },
+  "checks": {
+    "commitMatched": true,
+    "capture": "pass",
+    "parentTermination": "pass",
+    "childTermination": "pass",
+    "recovery": "pass"
+  }
+}

@@ -8,7 +8,11 @@
 
 Corroborated across multiple features. Safe to apply as guidance.
 
-_none_
+### L-002 - Teste cada condição de identidade e de encadeamento com uma alteração isolada por caso.
+- signal: `surviving_mutant` · recurrence: 2 feature(s) · scope: `control` · harmful: 0
+- features: onda-2-lote-1, onda-2-lote-2
+- evidence: M4, M6, M7, M8 e M11 em validation.md (control) (+1 more)
+- last seen: 2026-11-27T19:56:06Z
 
 ## Candidates (under observation - do NOT load as guidance yet)
 
@@ -20,17 +24,17 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: CORE-01, M12 e M13 em validation.md (contracts)
 - last seen: 2026-11-27T18:31:36Z
 
-### L-002 - Teste cada condição de identidade e de encadeamento com uma alteração isolada por caso.
-- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `control` · harmful: 0
-- features: onda-2-lote-1
-- evidence: M4, M6, M7, M8 e M11 em validation.md (control)
-- last seen: 2026-11-27T18:31:37Z
-
 ### L-003 - Use regras distintas por fase para detectar erros no mapeamento dos pontos de controle.
 - signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `risk` · harmful: 0
 - features: onda-2-t4
 - evidence: harness/control/risk.py:9, relatório de validação de T4 (risk)
 - last seen: 2026-11-27T18:45:12Z
+
+### L-004 - Congele as entradas mutáveis antes de exibir uma confirmação ou capturar o estado anterior.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `control` · harmful: 0
+- features: onda-2-lote-2
+- evidence: validation.md A7 e E6 (control)
+- last seen: 2026-11-27T19:56:05Z
 
 ## Quarantined (failed when applied - ignore)
 

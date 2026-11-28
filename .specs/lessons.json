@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 4,
+  "next_id": 5,
   "lessons": [
     {
       "id": "L-001",
@@ -29,17 +29,19 @@
       "text": "Teste cada condição de identidade e de encadeamento com uma alteração isolada por caso.",
       "signal": "surviving_mutant",
       "scope": "control",
-      "status": "candidate",
+      "status": "confirmed",
       "features": [
-        "onda-2-lote-1"
+        "onda-2-lote-1",
+        "onda-2-lote-2"
       ],
-      "recurrence": 1,
+      "recurrence": 2,
       "harmful": 0,
       "evidence": [
-        "M4, M6, M7, M8 e M11 em validation.md (control)"
+        "M4, M6, M7, M8 e M11 em validation.md (control)",
+        "validation.md A2 A4 A5 A6 E1 E2 E3 E4 (control)"
       ],
       "created": "2026-11-27T18:31:37Z",
-      "last_seen": "2026-11-27T18:31:37Z"
+      "last_seen": "2026-11-27T19:56:06Z"
     },
     {
       "id": "L-003",
@@ -58,6 +60,24 @@
       ],
       "created": "2026-11-27T18:45:12Z",
       "last_seen": "2026-11-27T18:45:12Z"
+    },
+    {
+      "id": "L-004",
+      "key": "ac_gap::congele as entradas mutaveis antes de exibir uma confirmacao ou capturar o estado anterior",
+      "text": "Congele as entradas mutáveis antes de exibir uma confirmação ou capturar o estado anterior.",
+      "signal": "ac_gap",
+      "scope": "control",
+      "status": "candidate",
+      "features": [
+        "onda-2-lote-2"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md A7 e E6 (control)"
+      ],
+      "created": "2026-11-27T19:56:05Z",
+      "last_seen": "2026-11-27T19:56:05Z"
     }
   ]
 }
