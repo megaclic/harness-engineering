@@ -34,13 +34,21 @@
 - **Date**: 2026-11-28
 - **Status**: active
 
+### AD-005
+- **Decision**: O produto inicial é uma ferramenta local de CLI para uma pessoa, com fluxo completo e adaptadores intercambiáveis para Codex e Claude Code.
+- **Reason**: Um produto local reduz a superfície operacional e permite provar o fluxo completo antes de serviço web, GUI ou colaboração.
+- **Trade-off**: Interface gráfica, serviço e uso multiusuário ficam fora da primeira versão.
+- **Scope**: Roadmap até a primeira auditoria completa.
+- **Date**: 2026-11-28
+- **Status**: active
+
 ## Handoff
 
-- **Feature**: baseline pós-merge
-- **Phase / Task**: encerrada
-- **Completed**: PR #1 integrado; T8/T9 aprovados; baseline local alinhada ao merge `6fb5da6`
+- **Feature**: `.specs/features/onda-3-foundation`
+- **Phase / Task**: Specify — aguardando aprovação
+- **Completed**: roadmap modular criado; escopo do produto registrado; especificação da Onda 3 preparada
 - **In-progress** (file:line): none
-- **Next step**: definir e aprovar a especificação da próxima onda antes de implementar.
-- **Blockers**: objetivo da próxima onda ainda não definido
+- **Next step**: ler e aprovar `.specs/features/onda-3-foundation/spec.md`; depois criar o design da Onda 3.
+- **Blockers**: aprovação da especificação da Onda 3
 - **Uncommitted files**: none
 - **Branch**: `codex/post-merge-baseline`
