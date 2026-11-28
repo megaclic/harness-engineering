@@ -2,6 +2,7 @@
 
 - [x] Selecionar runners efêmeros hospedados e excluir virtualização local e runners próprios do caminho de qualificação.
 - [ ] T8 — Qualificar o executor no runner Windows hospedado pelo GitHub.
+  - [x] Implementar o workflow Windows e o sensor determinístico sem execução local.
   - [ ] Fixar a imagem do runner e o commit avaliado.
   - [ ] Executar sem segredos e com token somente leitura.
   - [ ] Registrar isolamento, captura, encerramento e recuperação.

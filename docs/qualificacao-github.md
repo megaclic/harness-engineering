@@ -22,4 +22,6 @@ O runner hospedado é o limite descartável da execução. O workflow não depen
 
 Cada execução registra o identificador do workflow e do job, a imagem do runner, o commit, os comandos, códigos de saída, resultados dos sensores e hashes dos artefatos. A ausência de qualquer evidência obrigatória bloqueia a qualificação.
 
+O workflow `runner-qualification` usa `windows-2025` para T8. As ações oficiais são fixadas por SHA, o checkout não persiste credenciais e o sensor recusa execução fora do contexto GitHub. A evidência T8 cobre captura exata de stdout e stderr, encerramento da árvore de processos e execução de recuperação após o encerramento.
+
 O desenho do workflow deve preservar os níveis Fast, Standard e Critical, a intercambialidade entre Claude Code e Codex, os controles determinísticos, as quatro camadas e as aprovações humanas já decididas. A adoção do GitHub como ambiente de qualificação não transforma publicação em ação automática.
