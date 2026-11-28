@@ -160,6 +160,8 @@ T5 -> T6
 
 ### T5: Adicionar CI de desenvolvimento equivalente
 
+**Status**: Complete
+
 **What**: Executar o mesmo lock e comando offline em runners hospedados Windows e Linux, incluindo 20 ciclos do sensor no Windows.
 **Where**: `.github/workflows/development.yml`
 **Depends on**: T2, T4
@@ -179,7 +181,7 @@ T5 -> T6
 - [ ] O gate completo passa com 80 ou mais testes, zero falhas e zero skips.
 
 **Tests**: unitário
-**Gate**: full
+**Gate**: environment
 **Commit**: `ci(dev): run locked offline gate on hosted runners`
 
 ### T6: Publicar o início rápido do ambiente

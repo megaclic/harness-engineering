@@ -45,10 +45,10 @@
 ## Handoff
 
 - **Feature**: `.specs/features/onda-3-foundation`
-- **Phase / Task**: Execute — T1 a T4 concluídas; T5 é a próxima
-- **Completed**: T1, T2, T3, T4
+- **Phase / Task**: Execute — T1 a T5 concluídas; T6 é a próxima
+- **Completed**: T1, T2, T3, T4, T5
 - **In-progress** (file:line): none
-- **Next step**: adicionar o CI de desenvolvimento equivalente em T5.
+- **Next step**: atualizar o guia rápido e executar o fechamento em T6.
 - **Blockers**: none
-- **Uncommitted files**: alterações da T4 aguardando commit local
+- **Uncommitted files**: alterações da T5 aguardando commit local
 - **Branch**: `codex/post-merge-baseline`

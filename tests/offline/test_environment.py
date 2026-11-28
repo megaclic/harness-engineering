@@ -15,6 +15,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 UV = shutil.which("uv") or "uv"
 DIAGNOSTIC_PATH = ROOT / "tools" / "environment.py"
+DEVELOPMENT_WORKFLOW = ROOT / ".github" / "workflows" / "development.yml"
 
 
 def load_diagnostic():
@@ -136,6 +137,45 @@ class EnvironmentDiagnosticTests(unittest.TestCase):
                     exit_code = self.diagnostic.main(python_version=version)
                 self.assertEqual(exit_code, 1)
                 self.assertIn(expected_error, json.loads(output.getvalue())["error"])
+
+
+class DevelopmentWorkflowTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.diagnostic = load_diagnostic()
+
+    def test_windows_and_linux_share_the_locked_offline_gate(self):
+        policy = self.diagnostic.validate_development_workflow(DEVELOPMENT_WORKFLOW)
+        self.assertEqual(policy["images"], ["ubuntu-24.04", "windows-2025"])
+        self.assertEqual(policy["permissions"], "contents: read")
+        self.assertEqual(policy["uvVersion"], "0.10.6")
+        self.assertEqual(
+            policy["testCommand"],
+            "uv run --locked python -B -m unittest discover -s tests/offline",
+        )
+        self.assertEqual(policy["windowsTerminationIterations"], 20)
+        self.assertFalse(policy["checkoutCredentialsPersisted"])
+        self.assertFalse(policy["secretsReferenced"])
+        self.assertFalse(policy["publishesArtifacts"])
+
+    def test_policy_rejects_each_workflow_boundary_independently(self):
+        source = DEVELOPMENT_WORKFLOW.read_text(encoding="utf-8")
+        mutations = {
+            "runner": source.replace("windows-2025", "self-hosted", 1),
+            "permissions": source.replace("contents: read", "contents: write", 1),
+            "credentials": source.replace("persist-credentials: false", "persist-credentials: true", 1),
+            "secret": source + "\n# secrets.EXAMPLE\n",
+            "lock": source.replace("uv sync --locked", "uv sync", 1),
+            "test-command": source.replace("uv run --locked python", "uv run python", 1),
+            "publication": source + "\n# actions/upload-artifact\n",
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            candidate = Path(directory) / "development.yml"
+            for boundary, content in mutations.items():
+                with self.subTest(boundary=boundary):
+                    candidate.write_text(content, encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        self.diagnostic.validate_development_workflow(candidate)
 
 
 if __name__ == "__main__":

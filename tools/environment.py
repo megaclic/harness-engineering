@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -12,6 +13,10 @@ from pathlib import Path
 EXPECTED_PYTHON = (3, 11)
 TEST_COMMAND = "uv run --locked python -B -m unittest discover -s tests/offline"
 ROOT = Path(__file__).resolve().parents[1]
+DEVELOPMENT_ACTION_PINS = {
+    "actions/checkout": "11bd71901bbe5b1630ceea73d27597364c9af683",
+    "astral-sh/setup-uv": "c771a70e6277c0a99b617c7a806ffedaca235ff9",
+}
 
 
 def check_lock() -> bool:
@@ -20,6 +25,41 @@ def check_lock() -> bool:
         [uv, "lock", "--check"], cwd=ROOT, capture_output=True, check=False
     )
     return result.returncode == 0
+
+
+def validate_development_workflow(path: Path) -> dict:
+    text = path.read_text(encoding="utf-8")
+    lowered = text.lower()
+    forbidden = ("pull_request_target", "self-hosted", "secrets.", "github.token", "upload-artifact")
+    if any(value in lowered for value in forbidden):
+        raise ValueError("development workflow crosses a forbidden boundary")
+    if not re.search(r"(?m)^permissions:\s*\n\s{2}contents:\s*read\s*$", text):
+        raise ValueError("development workflow permissions must be contents: read")
+    if "persist-credentials: false" not in text or "persist-credentials: true" in text:
+        raise ValueError("checkout credentials must not persist")
+    if "os: [windows-2025, ubuntu-24.04]" not in text:
+        raise ValueError("development workflow must use the approved hosted images")
+    for action, commit in DEVELOPMENT_ACTION_PINS.items():
+        if f"uses: {action}@{commit}" not in text:
+            raise ValueError(f"development workflow does not pin {action}")
+    if 'version: "0.10.6"' not in text:
+        raise ValueError("development workflow must pin uv 0.10.6")
+    if "uv lock --check" not in text or "uv sync --locked" not in text:
+        raise ValueError("development workflow must fail closed on the lock")
+    if TEST_COMMAND not in text:
+        raise ValueError("development workflow must use the canonical offline gate")
+    if "--repeat-termination 20" not in text or "matrix.os == 'windows-2025'" not in text:
+        raise ValueError("development workflow must stress termination 20 times on Windows")
+    return {
+        "images": ["ubuntu-24.04", "windows-2025"],
+        "permissions": "contents: read",
+        "uvVersion": "0.10.6",
+        "testCommand": TEST_COMMAND,
+        "windowsTerminationIterations": 20,
+        "checkoutCredentialsPersisted": False,
+        "secretsReferenced": False,
+        "publishesArtifacts": False,
+    }
 
 
 def diagnose(*, python_version: tuple[int, int, int], lock_valid: bool) -> dict:
