@@ -66,6 +66,13 @@ def _slug(text, prefix):
     return value[:96]
 
 
+def remaining_approvals(state, level):
+    """Human acts still needed before execution, in order."""
+    steps = ["requisitos", "plano e execução"] if level == "Fast" else ["requisitos", "plano", "execução"]
+    done = {"DRAFT": 0, "REQUIREMENTS_APPROVED": 1, "PLAN_APPROVED": 2}.get(state)
+    return [] if done is None else steps[done:]
+
+
 def actor_id(name):
     return _slug("human." + (name or "operator"), "h")
 
@@ -464,10 +471,14 @@ class Workspace:
         if head["state"] == "VERIFIED":
             current = _tree(self._snapshot(change, "probe", meta["baseline"]))
             result["stale"] = current != meta.get("verifiedTree")
+        pending = remaining_approvals(head["state"], meta["level"])
+        result["pendingApprovals"] = pending
+        approve = (f"harness approve {change} — falta(m) {len(pending)} aprovação(ões): " + "; ".join(
+            f"{i}) {label}" for i, label in enumerate(pending, start=1)) + ". A execução só começa depois da última.")
         result["next"] = {
-            "DRAFT": f"harness approve {change}",
-            "REQUIREMENTS_APPROVED": f"harness approve {change}",
-            "PLAN_APPROVED": f"harness approve {change}",
+            "DRAFT": approve,
+            "REQUIREMENTS_APPROVED": approve,
+            "PLAN_APPROVED": approve,
             "EXECUTING": f"harness run {change} --agent codex|claude (ou edite e rode harness check {change})",
             "VERIFYING": f"verificação interrompida: rode harness invalidate {change}",
             "VERIFIED": "abra o PR; se alterar algo, rode harness check de novo",

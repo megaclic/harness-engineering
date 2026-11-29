@@ -102,6 +102,16 @@ class WorkflowTest(unittest.TestCase):
                     count += 1
                 self.assertEqual(count, expected)
 
+    def test_status_says_how_many_approvals_remain(self):
+        workspace = self.project.workspace()
+        workspace.new(CHANGE, statement="x", criteria=[("C1", "y")], scope=["src/**"], actor=ACTOR)
+        self.assertEqual(workspace.status(CHANGE)["pendingApprovals"], ["requisitos", "plano e execução"])
+        status = workspace.approve(CHANGE, actor=ACTOR, confirm=confirm)
+        self.assertEqual(status["pendingApprovals"], ["plano e execução"])
+        self.assertIn("falta(m) 1", status["next"])
+        status = workspace.approve(CHANGE, actor=ACTOR, confirm=confirm)
+        self.assertEqual((status["state"], status["pendingApprovals"]), ("EXECUTING", []))
+
     def test_approval_requires_typed_change_id_and_authorized_actor(self):
         workspace = self.project.workspace()
         workspace.new(CHANGE, statement="x", criteria=[("C1", "y")], scope=["src/**"], actor=ACTOR)
