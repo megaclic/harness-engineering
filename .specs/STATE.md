@@ -85,8 +85,8 @@
 ## Handoff
 
 - **Feature**: `.specs/features/v0.1-vertical-slice`
-- **Phase / Task**: Build — fatia vertical `harness` (orquestrador e sensores P0)
-- **Completed**: Onda 3; decisões AD-006 a AD-010
-- **Next step**: concluir a fatia, depois piloto no Atlyvo (AD-007)
-- **Blockers**: none
+- **Phase / Task**: Build concluído; aguardando piloto
+- **Completed**: AD-006 a AD-010; fatia `harness` com sensores P0 (112 testes); guidance; THIRD_PARTY_NOTICES; testes de ambiente offline
+- **Next step**: piloto no Atlyvo com 3 a 5 demandas reais (AD-007); proteção do `main` no GitHub (AD-008)
+- **Blockers**: acesso ao repositório do Atlyvo
 - **Branch**: `claude/v0.1-vertical-slice`
