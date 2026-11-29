@@ -218,6 +218,8 @@ class Workspace:
         )
 
     def _outcomes(self, paths, scope=()):
+        # Test files cannot change production behaviour; Test Integrity guards them instead.
+        paths = [p for p in paths if not gitops.matches(p, self.config["testPaths"])]
         outcomes = {"baseline": "clear"}
         for rule in self.config["riskRules"]:
             hit = any(gitops.matches(p, rule["paths"]) for p in paths) or any(

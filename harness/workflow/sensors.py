@@ -9,6 +9,7 @@ ASSERTION = re.compile(
 SKIP = re.compile(
     r"@(?:unittest\.)?skip\w*|pytest\.mark\.(?:skip|xfail)|\b(?:it|test|describe)\.(?:skip|only|todo)\s*\("
     r"|\bx(?:it|test|describe)\s*\(|\bf(?:it|describe)\s*\(|\bself\.skipTest\s*\(|t\.Skip\w*\s*\("
+    r"""|\bskip\s*:\s*(?:true\b|['"])|\bsolo\s*:\s*true\b"""  # Dart: test(..., skip: true|'why'), solo: true
 )
 
 

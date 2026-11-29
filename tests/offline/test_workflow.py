@@ -184,6 +184,17 @@ class WorkflowTest(unittest.TestCase):
                 workspace.approve(CHANGE, actor=ACTOR, confirm=confirm)
             self.assertEqual(workspace.check(CHANGE)["verdict"], "PASS")
 
+    def test_test_files_do_not_raise_risk(self):
+        self.project.write("tests/test_auth_rules.py", "import unittest\n")
+        self.project.git("add", "-A")
+        self.project.git("commit", "-q", "-m", "auth test")
+        workspace = self.project.started(scope=("src/**", "tests/**"))
+        self.assertEqual(workspace.status(CHANGE)["level"], "Fast")
+        self.project.write("src/app.py", "VALUE = 2\n")
+        self.project.write("tests/test_auth_more.py", "import unittest\n")
+        result = workspace.check(CHANGE)
+        self.assertEqual((result["verdict"], result["riskLevel"]), ("PASS", "Fast"), self.failing(result))
+
     def test_git_reconciliation_rejects_rewritten_history(self):
         workspace = self.project.started()
         self.project.write("src/app.py", "VALUE = 2\n")
@@ -251,6 +262,13 @@ class SensorUnitTest(unittest.TestCase):
         self.assertTrue(gitops.matches("migrations/1.sql", ["**/migrations/**"]))
         self.assertFalse(gitops.matches("src/a/b.py", ["src/*.py"]))
         self.assertFalse(gitops.matches("srcx/a.py", ["src/**"]))
+
+    def test_skip_markers_cover_dart(self):
+        for text in ("test('a', () {}, skip: true);", 'testWidgets("b", (t) async {}, skip: "later");',
+                     "test('c', () {}, solo: true);", "@unittest.skip('x')", "it.only('d', () => {})"):
+            self.assertTrue(sensors.SKIP.search(text), text)
+        for text in ("test('a', () {});", "final skipped = 0;", "skip: false"):
+            self.assertFalse(sensors.SKIP.search(text), text)
 
     def test_reports_are_valid_evidence_reports(self):
         passed = sensors.scope_guard(["src/a.py"], ["src/**"], [".github/**"])
