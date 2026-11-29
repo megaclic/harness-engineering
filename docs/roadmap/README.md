@@ -1,28 +1,15 @@
 # Roadmap do Harness Engineering
 
-## Produto inicial
+Realinhado à análise inicial em 2026-11-28 ([AD-007](../../.specs/STATE.md)). O roadmap anterior das Ondas 4 a 8 está no histórico do Git.
 
-Ferramenta local para uma pessoa conduzir mudanças de engenharia com Codex ou Claude Code. O fluxo cobre requisitos, planejamento, risco, aprovações separadas, execução controlada, evidência e auditoria.
-
-Ficam fora desta versão: interface gráfica, serviço web, colaboração multiusuário, runners próprios e virtualização local.
-
-## Como ler
-
-Leia somente o arquivo da onda ativa. Use `.specs/STATE.md` para descobrir qual é.
-
-| Onda | Resultado | Estado | Leitura |
-| --- | --- | --- | --- |
-| 3 | Ambiente reproduzível | próxima | [Onda 3](onda-3-foundation.md) |
-| 4 | Fluxo vertical completo | futura | [Onda 4](onda-4-workflow.md) |
-| 5 | Adaptadores Codex e Claude Code | futura | [Onda 5](onda-5-adapters.md) |
-| 6 | Operação local e recuperação | futura | [Onda 6](onda-6-operations.md) |
-| 7 | Distribuição e compatibilidade | futura | [Onda 7](onda-7-distribution.md) |
-| 8 | Piloto e auditoria final | futura | [Onda 8](onda-8-pilot.md) |
+| Etapa | Resultado executável | Estado |
+| --- | --- | --- |
+| Onda 3 | Ambiente reproduzível com `uv` | concluída |
+| v0.1 | `harness` conduz uma mudança: requisito, plano, risco, aprovações, execução do agente, sensores P0 e ledger | em andamento |
+| Piloto | 3 a 5 demandas reais no Atlyvo, medindo tokens, tempo de intervenção humana e alterações fora de escopo | próxima |
+| Confiança no GitHub | Sensores no Actions, branch protection, CODEOWNERS dos sensores | após o piloto, ou antes se o piloto exigir |
+| Orientação e adaptadores | Grilling, instruções comuns para Codex e Claude Code, testes comportamentais | conforme o piloto |
 
 ## Regra de avanço
 
-Uma onda só começa após aprovação de sua especificação. Ela só termina com critérios rastreados, testes verdes, evidência, validação independente e estado atualizado.
-
-## Próxima leitura
-
-[Onda 3 — Ambiente reproduzível](onda-3-foundation.md)
+Cada etapa termina com algo executável em um projeto real ([AD-010](../../.specs/STATE.md)). Durante o bootstrap, o Harness é desenvolvido no nível Standard ([AD-006](../../.specs/STATE.md)): uma página de spec, fatias verticais, testes e revisão.
