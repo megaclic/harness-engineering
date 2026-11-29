@@ -12,7 +12,8 @@ Projeto Flutter em `C:\dev\REA\Analisar\PersonalFit\recriar\personal_fit`. Linha
 
 | ID | Origem | Nível | Estado |
 | --- | --- | --- | --- |
-| PILOT-1 | ROADMAP-PENDENCIAS §9: extrair a decisão de `ProgressShareService.sync` para função pura e testar | Fast | VERIFIED; diff aguardando commit humano |
+| PILOT-1 | ROADMAP-PENDENCIAS §9: extrair a decisão de `ProgressShareService.sync` para função pura e testar | Fast | VERIFIED; commit humano `5832986` |
+| PILOT-2 | Técnica, sem decisão de produto: extrair do `HealthService` a janela de sono, a combinação dormindo/na cama e a normalização de SpO2 e gordura para funções puras e testar | Standard (regra `health-data`, calculado pelo harness) | VERIFIED; diff aguardando commit humano |
 
 As demais pendências abertas do roadmap dependem de decisão de produto (loja, plano Blaze, iOS, pontos automáticos, imagens) e precisam de escolha humana antes de virar demanda.
 
@@ -23,22 +24,23 @@ As demais pendências abertas do roadmap dependem de decisão de produto (loja, 
 | 1 | Test Integrity não reconhecia o `skip:` do Dart (`test(..., skip: true)`) | Padrões de Dart acrescentados, com teste |
 | 2 | Um escopo `test/**` elevava a mudança para Standard porque `test/health_format_test.dart` casa com a regra de saúde | Arquivos de teste deixam de contar para as regras de risco; Test Integrity continua cobrindo-os |
 | 3 | O agente que conduz o piloto não consegue aprovar as etapas nem ignorar a proteção do `main`: o classificador do Claude Code bloqueou as duas ações como perda de supervisão | Confirma a separação entre quem executa e quem aprova. As aprovações do piloto ficam com a pessoa |
-
 | 4 | Depois da primeira aprovação, a pessoa entendeu que a execução estava liberada; a saída só dizia "próximo passo: harness approve" | `status` e `approve` passam a listar quantas aprovações faltam e o que cada uma libera |
 | 5 | O agente avisou que não conseguiu rodar `flutter test`, `flutter analyze` nem `git status` na sessão headless; o critério C3 foi comprovado pelo S-TESTS do harness, não pela palavra do agente | Confirma a decisão de não usar autoavaliação do agente como evidência |
+| 6 | Nas duas demandas o agente gastou turnos tentando rodar `flutter test`, `flutter analyze`, `git status` e ler `.harness/` (6 permissões negadas na PILOT-2) | O prompt passa a dizer que o Harness roda a verificação e que essas tentativas serão negadas; `run` registra `permission_denials` para medir o efeito na próxima demanda |
+| 7 | `harness --json run` misturava a saída JSON do agente com o resultado do harness (dois documentos no stdout), e `--json` só funcionava antes do subcomando | A saída do agente vai para `logs/agent.stdout`; o resultado traz `agent.exitCode`, `agent.log` e `agent.metrics` (turnos, tempo, custo, negações). `--json` também vale depois do subcomando |
 
 ## Medições
 
-| Métrica | PILOT-1 |
-| --- | --- |
-| Agente | Claude Code headless (Sonnet 5.5, com Haiku 5.5 auxiliar) |
-| Turnos / tempo do agente | 21 turnos, 48 s |
-| Custo do agente | US$ 0,40 |
-| Tokens | 6.220 de saída; 701.614 lidos do cache; 67.433 gravados em cache; 26 de entrada sem cache |
-| Tempo do `harness run` | 225 s (agente 48 s; verificação com `flutter test` e `flutter analyze` no restante) |
-| Atos humanos | 2 aprovações (01:59:52 e 02:00:57 UTC), mais 1 interação extra causada pela lição 4 |
-| Sensores | 5/5 PASS na primeira verificação |
-| Alterações fora de escopo | 0 (3 arquivos, todos no escopo) |
-| Revisão independente | Comportamento equivalente ao original; os 4 casos de C2 testados, mais 2. Detalhe: o getter `prune` só é usado pelos testes |
+| Métrica | PILOT-1 | PILOT-2 |
+| --- | --- | --- |
+| Agente | Claude Code headless (Sonnet 5.5, com Haiku 5.5 auxiliar) | Claude Code headless (Sonnet 5.5, Haiku 5.5 auxiliar) |
+| Turnos / tempo do agente | 21 turnos, 48 s | 20 turnos, 49 s |
+| Custo do agente | US$ 0,40 | US$ 0,43 |
+| Tokens | 6.220 de saída; 701.614 lidos do cache; 67.433 gravados em cache; 26 de entrada sem cache | 6.739 de saída; 682.422 lidos do cache; 74.493 gravados em cache; 24 de entrada sem cache |
+| Tempo do `harness run` | 225 s (agente 48 s; verificação com `flutter test` e `flutter analyze` no restante) | 219 s |
+| Atos humanos | 2 aprovações (01:59:52 e 02:00:57 UTC), mais 1 interação extra causada pela lição 4 | 3 aprovações (Standard), sem interação extra |
+| Sensores | 5/5 PASS na primeira verificação | 5/5 PASS na primeira verificação |
+| Alterações fora de escopo | 0 (3 arquivos, todos no escopo) | 0 (3 arquivos, todos no escopo) |
+| Revisão independente | Comportamento equivalente ao original; os 4 casos de C2 testados, mais 2. Detalhe: o getter `prune` só é usado pelos testes | Comportamento equivalente; todos os casos de C2 testados (13 testes). Sem ressalvas |
 
-Ainda falta a comparação com o fluxo habitual (sem harness) para a mesma classe de demanda, prevista no protocolo do piloto.
+A comparação com o fluxo habitual (sem harness) foi dispensada pela pessoa responsável em 2026-11-29. Sem ela, o piloto mede o custo e o comportamento do harness, mas não o ganho em relação ao fluxo anterior.

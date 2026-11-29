@@ -10,7 +10,7 @@ from pathlib import Path
 
 from harness.__main__ import main
 from harness.workflow import gitops, sensors
-from harness.workflow.orchestrator import Workspace, WorkflowError, default_config
+from harness.workflow.orchestrator import Workspace, WorkflowError, agent_metrics, default_config
 
 ACTOR = "human.tester"
 CHANGE = "CH-1"
@@ -231,13 +231,25 @@ class WorkflowTest(unittest.TestCase):
 
         def runner(argv, **kwargs):
             calls.append((argv, kwargs["cwd"]))
-            return subprocess.CompletedProcess(argv, 0)
+            output = {"num_turns": 7, "total_cost_usd": 0.1, "is_error": False,
+                      "permission_denials": [{"tool_name": "Bash"}], "result": "pronto"}
+            return subprocess.CompletedProcess(argv, 0, stdout=json.dumps(output).encode())
 
-        self.assertEqual(workspace.run_agent(CHANGE, "fake", runner=runner), 0)
+        agent = workspace.run_agent(CHANGE, "fake", runner=runner)
+        self.assertEqual(agent["exitCode"], 0)
+        self.assertEqual(agent["metrics"],
+                         {"num_turns": 7, "total_cost_usd": 0.1, "is_error": False, "permission_denials": 1})
+        self.assertIn("pronto", (workspace.repo / agent["log"]).read_text(encoding="utf-8"))
         argv, cwd = calls[0]
         self.assertEqual(cwd, workspace.repo)
         self.assertIn("src/**", argv[-1])
         self.assertIn("Não apague testes", argv[-1])
+        self.assertIn("Não tente rodá-los", argv[-1])
+
+    def test_agent_metrics_tolerate_non_json_output(self):
+        self.assertIsNone(agent_metrics(b"texto livre do agente\n"))
+        self.assertIsNone(agent_metrics(b""))
+        self.assertEqual(agent_metrics(b'log\n{"num_turns": 3}\n'), {"num_turns": 3})
 
     def test_cli_walks_the_flow(self):
         directory = str(self.project.root)
@@ -263,6 +275,10 @@ class WorkflowTest(unittest.TestCase):
         self.project.write("README.md", "x\n")
         code, checked = cli("check", CHANGE)
         self.assertEqual((code, checked["verdict"]), (1, "FAIL"))
+        out = io.StringIO()
+        with redirect_stdout(out):
+            main(["-C", directory, "status", CHANGE, "--json"])  # --json after the subcommand
+        self.assertEqual(json.loads(out.getvalue())["change"], CHANGE)
 
 
 class SensorUnitTest(unittest.TestCase):
