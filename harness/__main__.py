@@ -22,7 +22,12 @@ def _parser():
     parser = argparse.ArgumentParser(prog="harness")
     parser.add_argument("--json", action="store_true", help="imprimir o resultado em JSON")
     parser.add_argument("-C", dest="directory", type=Path, default=Path("."), help="repositório do projeto")
+    # --json is also accepted after the subcommand (harness run CH-1 --json); SUPPRESS keeps the global value.
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--json", action="store_true", default=argparse.SUPPRESS, help="imprimir o resultado em JSON")
     sub = parser.add_subparsers(dest="command", required=True)
+    sub_add = sub.add_parser
+    sub.add_parser = lambda *a, **k: sub_add(*a, parents=[common], **k)
 
     sub.add_parser("init", help="criar .harness/config.json no projeto")
     new = sub.add_parser("new", help="registrar uma mudança: requisito, critérios e escopo")
@@ -68,6 +73,10 @@ def _human(result):
             lines.append(f"  {report['verdict']:<5} {report['sensorId']}")
             lines += [f"        - {finding}" for finding in report["findings"]]
         lines += [f"  log: {item['path']}" for item in result.get("logs", [])]
+        if agent := result.get("agent"):
+            lines.append(f"Agente: código {agent['exitCode']}, saída em {agent['log']}")
+            if agent.get("metrics"):
+                lines.append("  " + ", ".join(f"{key}={value}" for key, value in agent["metrics"].items()))
         return "\n".join(lines)
     lines = [f"{key}: {value}" for key, value in result.items() if key not in ("changed", "next")]
     if result.get("changed"):
@@ -104,9 +113,9 @@ def main(argv=None) -> int:
             elif args.command == "approve":
                 result = workspace.approve(args.change, actor=_actor(args.directory), confirm=input)
             elif args.command == "run":
-                agent_code = workspace.run_agent(args.change, args.agent)
+                agent = workspace.run_agent(args.change, args.agent)
                 result = workspace.check(args.change)
-                result["agentExitCode"] = agent_code
+                result["agent"] = agent
                 code = 0 if result["verdict"] == "PASS" else 1
             elif args.command == "check":
                 result = workspace.check(args.change)

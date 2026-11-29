@@ -33,10 +33,27 @@ Escopo aprovado (só altere arquivos que casem com estes padrões):
 
 Proibido alterar: {protected}
 Não apague testes, não remova asserções e não adicione skip/only para fazer a suíte passar.
-Comandos de verificação: {commands}
+Comandos de verificação, que o Harness roda depois de você: {commands}
+Não tente rodá-los nem inspecionar .harness/: nesta sessão eles pedem permissão e serão negados.
 
 Implemente a mudança e pare. Não faça commit, push nem publicação.
 Depois que você terminar, o Harness verifica escopo, integridade dos testes, risco e a suíte."""
+
+AGENT_METRICS = ("num_turns", "duration_ms", "total_cost_usd", "is_error")
+
+
+def agent_metrics(stdout):
+    """Pull run metrics from an agent's JSON output (claude --output-format json); None if it isn't JSON."""
+    try:
+        data = json.loads(stdout.decode("utf-8", errors="replace").strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    metrics = {key: data[key] for key in AGENT_METRICS if key in data}
+    if isinstance(data.get("permission_denials"), list):
+        metrics["permission_denials"] = len(data["permission_denials"])
+    return metrics or None
 
 
 class WorkflowError(ContractError):
@@ -366,7 +383,13 @@ class Workspace:
         executable = shutil.which(argv[0])
         if executable is None:
             raise WorkflowError(f"executável do agente não encontrado: {argv[0]}")
-        return runner([executable, *argv[1:]], cwd=self.repo, check=False).returncode
+        done = runner([executable, *argv[1:]], cwd=self.repo, check=False, stdout=subprocess.PIPE)
+        logs = self._dir(change) / "logs"
+        logs.mkdir(parents=True, exist_ok=True)
+        log = logs / "agent.stdout"
+        log.write_bytes(done.stdout or b"")
+        return {"exitCode": done.returncode, "log": log.relative_to(self.repo).as_posix(),
+                "metrics": agent_metrics(done.stdout or b"")}
 
     def _run_tests(self, change, attempt):
         logs = self._dir(change) / "logs"
