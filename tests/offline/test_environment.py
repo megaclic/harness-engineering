@@ -42,10 +42,11 @@ class LockContractTests(unittest.TestCase):
             shutil.copy2(ROOT / name, destination / name)
 
     def run_uv(self, *args, cwd):
-        # Offline suite: use only the cache the locked gate already filled, never the network.
+        # sync and run install from the lock and the cache the gate already filled, so they stay
+        # offline. lock --check on a stale lock must resolve, which needs the package index.
+        env = {**os.environ, "UV_OFFLINE": "1"} if args[0] in ("sync", "run") else None
         return subprocess.run(
-            [UV, *args], cwd=cwd, capture_output=True, text=True, check=False,
-            env={**os.environ, "UV_OFFLINE": "1"},
+            [UV, *args], cwd=cwd, capture_output=True, text=True, check=False, env=env,
         )
 
     def test_two_locked_preparations_preserve_lock_and_python(self):
