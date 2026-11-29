@@ -15,6 +15,7 @@ dependencies = [
 ]
 
 [project.scripts]
+harness = "harness.__main__:main"
 harness-engineering = "harness.__main__:main"
 
 [tool.setuptools.packages.find]
