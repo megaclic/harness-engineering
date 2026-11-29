@@ -2,6 +2,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -41,8 +42,10 @@ class LockContractTests(unittest.TestCase):
             shutil.copy2(ROOT / name, destination / name)
 
     def run_uv(self, *args, cwd):
+        # Offline suite: use only the cache the locked gate already filled, never the network.
         return subprocess.run(
-            [UV, *args], cwd=cwd, capture_output=True, text=True, check=False
+            [UV, *args], cwd=cwd, capture_output=True, text=True, check=False,
+            env={**os.environ, "UV_OFFLINE": "1"},
         )
 
     def test_two_locked_preparations_preserve_lock_and_python(self):
