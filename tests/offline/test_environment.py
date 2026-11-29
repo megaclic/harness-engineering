@@ -154,6 +154,8 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             "uv run --locked python -B -m unittest discover -s tests/offline",
         )
         self.assertEqual(policy["windowsTerminationIterations"], 20)
+        self.assertTrue(policy["preparationBeforeTests"])
+        self.assertTrue(policy["failClosed"])
         self.assertFalse(policy["checkoutCredentialsPersisted"])
         self.assertFalse(policy["secretsReferenced"])
         self.assertFalse(policy["publishesArtifacts"])
@@ -168,6 +170,15 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             "lock": source.replace("uv sync --locked", "uv sync", 1),
             "test-command": source.replace("uv run --locked python", "uv run python", 1),
             "publication": source + "\n# actions/upload-artifact\n",
+            "continue-on-error": source + "\ncontinue-on-error: true\n",
+            "ordering": source.replace("uv sync --locked", "__SYNC__", 1)
+                              .replace(
+                                  "uv run --locked python -B -m unittest discover -s tests/offline",
+                                  "uv sync --locked", 1,
+                              ).replace(
+                                  "__SYNC__",
+                                  "uv run --locked python -B -m unittest discover -s tests/offline", 1,
+                              ),
         }
         with tempfile.TemporaryDirectory() as directory:
             candidate = Path(directory) / "development.yml"

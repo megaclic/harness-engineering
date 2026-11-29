@@ -33,6 +33,8 @@ def validate_development_workflow(path: Path) -> dict:
     forbidden = ("pull_request_target", "self-hosted", "secrets.", "github.token", "upload-artifact")
     if any(value in lowered for value in forbidden):
         raise ValueError("development workflow crosses a forbidden boundary")
+    if "continue-on-error" in lowered:
+        raise ValueError("development workflow must fail closed")
     if not re.search(r"(?m)^permissions:\s*\n\s{2}contents:\s*read\s*$", text):
         raise ValueError("development workflow permissions must be contents: read")
     if "persist-credentials: false" not in text or "persist-credentials: true" in text:
@@ -44,10 +46,15 @@ def validate_development_workflow(path: Path) -> dict:
             raise ValueError(f"development workflow does not pin {action}")
     if 'version: "0.10.6"' not in text:
         raise ValueError("development workflow must pin uv 0.10.6")
-    if "uv lock --check" not in text or "uv sync --locked" not in text:
+    lock_position = text.find("uv lock --check")
+    sync_position = text.find("uv sync --locked")
+    test_position = text.find(TEST_COMMAND)
+    if min(lock_position, sync_position) < 0:
         raise ValueError("development workflow must fail closed on the lock")
-    if TEST_COMMAND not in text:
+    if test_position < 0:
         raise ValueError("development workflow must use the canonical offline gate")
+    if not lock_position < sync_position < test_position:
+        raise ValueError("development workflow must prepare before running tests")
     if "--repeat-termination 20" not in text or "matrix.os == 'windows-2025'" not in text:
         raise ValueError("development workflow must stress termination 20 times on Windows")
     return {
@@ -56,6 +63,8 @@ def validate_development_workflow(path: Path) -> dict:
         "uvVersion": "0.10.6",
         "testCommand": TEST_COMMAND,
         "windowsTerminationIterations": 20,
+        "preparationBeforeTests": True,
+        "failClosed": True,
         "checkoutCredentialsPersisted": False,
         "secretsReferenced": False,
         "publishesArtifacts": False,

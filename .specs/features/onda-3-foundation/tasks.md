@@ -50,7 +50,7 @@ T3 -> T4
 ### Phase 3: Integração e guia
 
 ```text
-T5 -> T6
+T5 -> T6 -> T7
 ```
 
 ## Task Breakdown
@@ -207,12 +207,34 @@ T5 -> T6
 **Gate**: build
 **Commit**: `docs(env): add uv quick start and troubleshooting`
 
+### T7: Fechar a política de ordenação do CI
+
+**Status**: Complete
+**What**: Provar que preparação precede testes e que nenhuma etapa pode ignorar falhas.
+**Where**: `tools/environment.py`
+**Depends on**: T6
+**Reuses**: Validador e testes de política criados em T5.
+**Requirement**: ENV-03, ENV-07
+
+**Tools**: edição local e `uv`.
+
+**Done when**:
+
+- [ ] O validador exige lock check, sync e testes nessa ordem.
+- [ ] `continue-on-error` é rejeitado em qualquer etapa.
+- [ ] As duas violações são testadas isoladamente.
+- [ ] O gate de ambiente passa sem falhas ou skips.
+
+**Tests**: unitário
+**Gate**: environment
+**Commit**: `test(ci): enforce fail-closed step ordering`
+
 ## Phase Execution Map
 
 ```text
 Phase 1: T1 -> T2
 Phase 2: T3 -> T4
-Phase 3: T5 -> T6
+Phase 3: T5 -> T6 -> T7
 ```
 
 Dependências entre fases: T3 depende de T2; T5 depende de T2 e T4. A execução permanece estritamente sequencial no agente principal.
@@ -227,6 +249,7 @@ Dependências entre fases: T3 depende de T2; T5 depende de T2 e T4. A execução
 | T4 | Leitor de PID e sensor com testes co-localizados | ✅ Coesa |
 | T5 | Workflow de desenvolvimento com teste de política | ✅ Coesa |
 | T6 | Página de início rápido | ✅ Atômica |
+| T7 | Ordenação fail-closed do workflow | ✅ Coesa |
 
 ## Diagram-Definition Cross-Check
 
@@ -238,6 +261,7 @@ Dependências entre fases: T3 depende de T2; T5 depende de T2 e T4. A execução
 | T4 | T3 | T3 → T4 | ✅ |
 | T5 | T2, T4 | dependências entre fases | ✅ |
 | T6 | T5 | T5 → T6 | ✅ |
+| T7 | T6 | T6 → T7 | ✅ |
 
 ## Test Co-location Validation
 
@@ -249,6 +273,7 @@ Dependências entre fases: T3 depende de T2; T5 depende de T2 e T4. A execução
 | T4 | Sensor de processo | integração | integração | ✅ |
 | T5 | Política do CI | unitário | unitário | ✅ |
 | T6 | Documentação | revisão documental | revisão documental | ✅ |
+| T7 | Política do CI | unitário | unitário | ✅ |
 
 ## Rastreabilidade planejada
 
@@ -256,11 +281,11 @@ Dependências entre fases: T3 depende de T2; T5 depende de T2 e T4. A execução
 | --- | --- |
 | ENV-01 | T1, T2 |
 | ENV-02 | T1, T2 |
-| ENV-03 | T2 |
+| ENV-03 | T2, T7 |
 | ENV-04 | T1 |
 | ENV-05 | T5 |
 | ENV-06 | T5 |
-| ENV-07 | T5 |
+| ENV-07 | T5, T7 |
 | ENV-08 | T5 |
 | ENV-09 | T3 |
 | ENV-10 | T3 |

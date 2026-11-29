@@ -46,7 +46,7 @@
 
 - **Feature**: `.specs/features/onda-3-foundation`
 - **Phase / Task**: Execute — T1 a T6 concluídas; validação final pendente
-- **Completed**: T1, T2, T3, T4, T5, T6
+- **Completed**: T1, T2, T3, T4, T5, T6, T7 corrective validation task
 - **In-progress** (file:line): none
 - **Next step**: executar validação independente, sensor de discriminação e gate de estado.
 - **Blockers**: none

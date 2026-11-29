@@ -97,11 +97,11 @@ O projeto declara dependências, mas ainda depende do Python encontrado no compu
 | --- | --- | --- | --- |
 | ENV-01 | P1: Preparar ambiente | Tasks · T1, T2 | Complete |
 | ENV-02 | P1: Repetir preparação | Tasks · T1, T2 | Complete |
-| ENV-03 | P1: Falhar na preparação | Tasks · T2 | Complete |
+| ENV-03 | P1: Falhar na preparação | Tasks · T2, T7 | Complete |
 | ENV-04 | P1: Sem Python global | Tasks · T1 | Complete |
 | ENV-05 | P1: Suíte offline | Tasks · T5 | Complete |
 | ENV-06 | P1: CI equivalente | Tasks · T5 | Complete |
-| ENV-07 | P1: CI fail-closed | Tasks · T5 | Complete |
+| ENV-07 | P1: CI fail-closed | Tasks · T5, T7 | Complete |
 | ENV-08 | P1: Limites do workflow | Tasks · T5 | Complete |
 | ENV-09 | P2: Diagnóstico | Tasks · T3 | Complete |
 | ENV-10 | P2: Divergência | Tasks · T3 | Complete |
