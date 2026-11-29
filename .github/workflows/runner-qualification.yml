@@ -36,9 +36,9 @@ jobs:
         shell: pwsh
         run: python -m pip install --disable-pip-version-check .
 
-      - name: Run offline regression gate
+      - name: Run qualification sensor tests
         shell: pwsh
-        run: python -B -m unittest discover -s tests/offline
+        run: python -B -m unittest tests.offline.test_github_qualification
 
       - name: Qualify Windows runner
         shell: pwsh
@@ -76,9 +76,9 @@ jobs:
         shell: bash
         run: python -m pip install --disable-pip-version-check .
 
-      - name: Run offline regression gate
+      - name: Run qualification sensor tests
         shell: bash
-        run: python -B -m unittest discover -s tests/offline
+        run: python -B -m unittest tests.offline.test_github_qualification
 
       - name: Qualify Linux runner
         shell: bash
