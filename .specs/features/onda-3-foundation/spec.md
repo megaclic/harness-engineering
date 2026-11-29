@@ -95,22 +95,22 @@ O projeto declara dependências, mas ainda depende do Python encontrado no compu
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| ENV-01 | P1: Preparar ambiente | Tasks · T1, T2 | Complete |
-| ENV-02 | P1: Repetir preparação | Tasks · T1, T2 | Complete |
-| ENV-03 | P1: Falhar na preparação | Tasks · T2, T7 | Complete |
-| ENV-04 | P1: Sem Python global | Tasks · T1 | Complete |
-| ENV-05 | P1: Suíte offline | Tasks · T5 | Complete |
-| ENV-06 | P1: CI equivalente | Tasks · T5 | Complete |
-| ENV-07 | P1: CI fail-closed | Tasks · T5, T7 | Complete |
-| ENV-08 | P1: Limites do workflow | Tasks · T5 | Complete |
-| ENV-09 | P2: Diagnóstico | Tasks · T3 | Complete |
-| ENV-10 | P2: Divergência | Tasks · T3 | Complete |
-| ENV-11 | P2: Guia curto | Tasks · T6 | Complete |
-| ENV-12 | Edge cases isolados | Tasks · T2, T3 | Complete |
-| ENV-13 | P1: Sensor estável | Tasks · T4, T5 | Complete |
-| ENV-14 | P1: Timeout seguro | Tasks · T4 | Complete |
+| ENV-01 | P1: Preparar ambiente | Tasks · T1, T2 | Verified |
+| ENV-02 | P1: Repetir preparação | Tasks · T1, T2 | Verified |
+| ENV-03 | P1: Falhar na preparação | Tasks · T2, T7 | Verified |
+| ENV-04 | P1: Sem Python global | Tasks · T1 | Verified |
+| ENV-05 | P1: Suíte offline | Tasks · T5 | Verified |
+| ENV-06 | P1: CI equivalente | Tasks · T5 | Verified |
+| ENV-07 | P1: CI fail-closed | Tasks · T5, T7 | Verified |
+| ENV-08 | P1: Limites do workflow | Tasks · T5 | Verified |
+| ENV-09 | P2: Diagnóstico | Tasks · T3 | Verified |
+| ENV-10 | P2: Divergência | Tasks · T3 | Verified |
+| ENV-11 | P2: Guia curto | Tasks · T6 | Verified |
+| ENV-12 | Edge cases isolados | Tasks · T2, T3 | Verified |
+| ENV-13 | P1: Sensor estável | Tasks · T4, T5 | Verified |
+| ENV-14 | P1: Timeout seguro | Tasks · T4 | Verified |
 
-**Coverage:** 14 total, 14 mapped to tasks, 14 implemented; validation pending.
+**Coverage:** 14 total, 14 mapped to tasks, 14 verified.
 
 ## Success Criteria
 

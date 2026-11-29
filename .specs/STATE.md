@@ -45,10 +45,10 @@
 ## Handoff
 
 - **Feature**: `.specs/features/onda-3-foundation`
-- **Phase / Task**: Execute — T1 a T6 concluídas; validação final pendente
+- **Phase / Task**: Execute — Onda 3 concluída e validada
 - **Completed**: T1, T2, T3, T4, T5, T6, T7 corrective validation task
 - **In-progress** (file:line): none
-- **Next step**: executar validação independente, sensor de discriminação e gate de estado.
+- **Next step**: aguardar autorização para iniciar a Onda 4.
 - **Blockers**: none
-- **Uncommitted files**: alterações da T6 aguardando commit local
+- **Uncommitted files**: relatório final e estado aguardando commit local
 - **Branch**: `codex/post-merge-baseline`
