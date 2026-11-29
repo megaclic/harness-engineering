@@ -5,7 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, call, patch
 
 from harness.control import github_qualification as qualification
 from harness.control.github_qualification import (
@@ -27,6 +27,69 @@ WORKFLOW = ROOT / ".github" / "workflows" / "runner-qualification.yml"
 
 
 class GitHubQualificationTests(unittest.TestCase):
+    def test_pid_reader_waits_for_missing_empty_and_partial_content(self):
+        pid_file = MagicMock()
+        pid_file.exists.side_effect = [False, True, True, True]
+        pid_file.read_text.side_effect = ["", "12", "1234\n"]
+        parent = MagicMock()
+        parent.poll.return_value = None
+        clock = iter((0.0, 0.1, 0.2, 0.3, 0.4)).__next__
+        sleep = MagicMock()
+        child_pid = qualification._wait_for_child_pid(
+            pid_file, parent, timeout=1, clock=clock, sleep=sleep
+        )
+        self.assertEqual(child_pid, 1234)
+        self.assertEqual(pid_file.read_text.call_count, 3)
+        self.assertEqual(sleep.call_args_list, [call(0.05), call(0.05), call(0.05)])
+
+    def test_pid_reader_times_out_with_an_explicit_error(self):
+        pid_file = MagicMock()
+        pid_file.exists.return_value = True
+        pid_file.read_text.return_value = "12"
+        parent = MagicMock()
+        parent.poll.return_value = None
+        clock = iter((0.0, 0.5, 1.0)).__next__
+        with self.assertRaisesRegex(
+            QualificationError, "timed out waiting for complete child PID"
+        ):
+            qualification._wait_for_child_pid(
+                pid_file, parent, timeout=1, clock=clock, sleep=lambda _: None
+            )
+
+    def test_termination_timeout_cleans_up_the_created_process_tree(self):
+        parent = MagicMock()
+        parent.pid = 4321
+        parent.poll.return_value = None
+        parent.stdout = MagicMock()
+        parent.stderr = MagicMock()
+        termination = Captured(("terminate-tree", "4321"), "exited", 0, b"", b"")
+
+        def terminate(created):
+            created.poll.return_value = 1
+            return termination
+
+        with patch.object(qualification.subprocess, "Popen", return_value=parent), patch.object(
+            qualification, "_wait_for_child_pid",
+            side_effect=QualificationError("timed out waiting for complete child PID"),
+        ), patch.object(qualification, "_terminate_process_tree", side_effect=terminate) as cleanup:
+            with self.assertRaisesRegex(
+                QualificationError, "timed out waiting for complete child PID"
+            ):
+                exercise_termination()
+        cleanup.assert_called_once_with(parent)
+        parent.wait.assert_called_once_with(timeout=10)
+
+    def test_stress_mode_runs_termination_and_recovery_for_every_iteration(self):
+        with patch.object(
+            qualification, "exercise_termination", return_value={"childTerminated": True}
+        ) as termination, patch.object(
+            qualification, "exercise_recovery", return_value={"termination": "exited"}
+        ) as recovery:
+            result = qualification.exercise_termination_stress(20)
+        self.assertEqual(result, {"iterations": 20, "completed": 20})
+        self.assertEqual(termination.call_count, 20)
+        self.assertEqual(recovery.call_count, 20)
+
     def test_workflow_pins_windows_runner_actions_and_read_only_policy(self):
         policy = validate_workflow_policy(WORKFLOW, "Windows")
         self.assertEqual(policy["expectedImage"], "windows-2025")
